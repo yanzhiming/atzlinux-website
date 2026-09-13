@@ -232,6 +232,84 @@ a.card:hover,
   color: var(--atz-hero-badge-fg);
 }
 
+/* ============ Gitee 仓库挂件（参与开发页）============
+   挂件由 gitee.com 的 widget_preview 脚本注入，自带一套 .osc_* 的写死配色，
+   这里用更高优先级的选择器把它拉回站点主题，浅色/深色都能看。 */
+.gitee-widget {
+  margin: 1rem 0;
+}
+.gitee-widget .osc_git_box {
+  padding: 0 !important;
+  border: 1px solid var(--atz-surface-border) !important;
+  background-color: var(--atz-surface) !important;
+  border-radius: 0.65rem;
+  overflow: hidden;
+}
+.gitee-widget .osc_git_box * {
+  font-family: inherit !important;
+}
+/* 标题栏 */
+.gitee-widget .osc_git_title {
+  background-color: var(--bs-tertiary-bg) !important;
+  border-bottom: 1px solid var(--atz-surface-border) !important;
+  border-radius: 0 !important;
+}
+.gitee-widget .osc_git_title h3 {
+  color: var(--bs-primary) !important;
+}
+.gitee-widget .osc_git_proname a,
+.gitee-widget .osc_pro_color {
+  color: var(--bs-primary) !important;
+}
+/* 正文与页脚 */
+.gitee-widget .osc_git_main,
+.gitee-widget .osc_desc_color {
+  color: var(--bs-secondary-color) !important;
+}
+.gitee-widget .osc_git_info,
+.gitee-widget .osc_git_issuecommits {
+  color: var(--bs-secondary-color) !important;
+}
+.gitee-widget .osc_git_box a {
+  color: var(--bs-secondary-color);
+  text-decoration: none;
+  border-bottom: 0;
+}
+.gitee-widget .osc_git_box a:hover {
+  color: var(--bs-primary);
+}
+.gitee-widget .osc_git_footer {
+  background-color: var(--bs-tertiary-bg) !important;
+  border-top: 1px solid var(--atz-surface-border) !important;
+  color: var(--bs-secondary-color) !important;
+}
+.gitee-widget .osc_git_footer a {
+  color: var(--bs-secondary-color) !important;
+}
+.gitee-widget .osc_git_main ul li {
+  white-space: normal; /* 挂件默认 nowrap，窄屏会溢出 */
+}
+/* 挂件用 float 把「标题 | 作者 时间」排在一行，窄屏会互相挤压并被裁掉，
+   这里改成上下两行排列 */
+@media (max-width: 767.98px) {
+  .gitee-widget .osc_git_main ul li .row_left,
+  .gitee-widget .osc_git_main ul li .row_right {
+    float: none !important;
+    width: auto !important;
+    max-width: 100% !important;
+    text-align: left !important;
+    white-space: normal !important;
+  }
+  .gitee-widget .osc_git_main ul li .row_right {
+    margin-top: 0.15rem;
+    font-size: 0.8rem;
+    opacity: 0.85;
+  }
+  .gitee-widget .osc_git_main ul li {
+    margin-bottom: 0.6rem;
+  }
+}
+
 /* ============ 页面标题区（图标 + 标题 + 描述） ============ */
 .page-head {
   display: flex;

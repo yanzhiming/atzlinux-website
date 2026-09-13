@@ -64,11 +64,55 @@ function decorateCodeBlocks(el) {
   }
 }
 
+/**
+ * Gitee 仓库挂件：正文里写
+ *   <div class="gitee-widget" data-gitee-widget="https://gitee.com/<用户>/<仓库>/widget_preview"></div>
+ * 这里负责把挂件脚本接进去。
+ *
+ * 为什么不在 markdown 里直接写 <script>：v-html 走的是 innerHTML，
+ * 浏览器不会执行 innerHTML 插入的 <script>，必须用 createElement 动态挂载。
+ * 挂件脚本约定往 id="osc-gitee-widget-tag" 的元素里写 innerHTML，所以先建好这个容器。
+ */
+function loadGiteeWidgets(el) {
+  for (const box of el.querySelectorAll('.gitee-widget[data-gitee-widget]')) {
+    if (box.dataset.giteeLoaded === '1') continue;
+    box.dataset.giteeLoaded = '1';
+
+    const mount = () => {
+      const holder = document.createElement('div');
+      holder.id = 'osc-gitee-widget-tag';
+      box.appendChild(holder);
+
+      const script = document.createElement('script');
+      script.src = box.dataset.giteeWidget;
+      script.async = true;
+      document.body.appendChild(script);
+    };
+
+    // 挂件在页面中部，滚到附近再加载，避免白白拉一次第三方脚本
+    if (typeof IntersectionObserver === 'function') {
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            io.disconnect();
+            mount();
+          }
+        },
+        { rootMargin: '200px' },
+      );
+      io.observe(box);
+    } else {
+      mount();
+    }
+  }
+}
+
 function decorate() {
   const el = root.value;
   if (!el) return;
   decorateLinks(el);
   decorateCodeBlocks(el);
+  loadGiteeWidgets(el);
 }
 
 /* ---------- 复制按钮 ---------- */

@@ -27,7 +27,13 @@ footerOrder: 60
 
 2020-12-28，项目创建的第一个仓库在码云获赞超过 100 star，欢迎继续前往[点赞加星](https://gitee.com/atzlinux/debian-cn/stargazers)。
 
-各仓库动态可以在这里查看：<https://gitee.com/organizations/atzlinux/events>
+## 开发动态
+
+- **项目下所有仓库的动态**（各软件包仓库的提交、Issue、Pull Request），看这里：
+  <https://gitee.com/organizations/atzlinux/events>
+- **主仓库 debian-cn 的实时动态**（Star / Fork 数、最新 Issue、最近提交、分支）：
+
+<div class="gitee-widget" data-gitee-widget="https://gitee.com/atzlinux/debian-cn/widget_preview"></div>
 
 ## 开发者与权限
 

@@ -299,6 +299,18 @@ uninstallUrl: https://gitee.com/atzlinux/debian-cn/blob/trixie/uninstall-all-apt
 `public/logo.png` 只作站内 logo，两者不要混用。
 站内已无任何远程图片引用（构建产物也验证过）。
 
+**唯一的第三方脚本**：参与开发页的「开发动态」用了码云的仓库挂件
+（`https://gitee.com/atzlinux/debian-cn/widget_preview`）。正文里不直接写 `<script>`
+—— `v-html` 走 innerHTML，插入的脚本不会执行 —— 而是写成占位元素，由
+`MarkdownBody.vue` 在滚到附近时用 `createElement` 挂载：
+
+```html
+<div class="gitee-widget" data-gitee-widget="https://gitee.com/atzlinux/debian-cn/widget_preview"></div>
+```
+
+挂件自带一套写死配色的 `.osc_*` 样式，`global.css` 里用更高优先级的选择器把它拉回站点主题
+（含深色模式），并在窄屏下把它的 float 布局改成上下排列。
+
 新增图片：
 
 ```bash
