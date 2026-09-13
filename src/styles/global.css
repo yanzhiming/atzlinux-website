@@ -237,7 +237,7 @@ a.card:hover,
    的 .osc_* 样式。它的 <style> 在 DOM 里比本站样式更靠后，同优先级会盖掉我们，
    所以统一用 .gitee-widget .osc_git_box 前缀把优先级提到 (0,3,0)，无需满屏 !important。 */
 .gitee-widget {
-  margin: 1rem 0;
+  margin: 0.75rem 0;
 }
 .gitee-widget .osc_git_box {
   padding: 0 !important; /* 挂件自己用了 !important，只能跟一个 */
@@ -263,7 +263,7 @@ a.card:hover,
 .gitee-widget .osc_git_box .osc_git_title {
   height: auto;
   line-height: 1.5;
-  padding: 0.7rem 1rem;
+  padding: 0.5rem 0.9rem;
   overflow: visible;
   background-color: rgba(var(--bs-primary-rgb), 0.1);
   border-bottom: 1px solid rgba(var(--bs-primary-rgb), 0.24);
@@ -316,21 +316,21 @@ a.card:hover,
 
 /* 仓库简介 */
 .gitee-widget .osc_git_box .osc_git_info {
-  padding: 0.85rem 1rem 0;
+  padding: 0.6rem 0.9rem 0;
   font-size: 0.9rem;
-  line-height: 1.75;
+  line-height: 1.6;
   color: var(--bs-body-color);
   opacity: 0.85;
 }
 
 /* issues / 最近提交：把「issues:」这类粗体小标题做成站内的小标签样式 */
 .gitee-widget .osc_git_box .osc_git_issuecommits {
-  padding: 0 1rem 0.75rem;
+  padding: 0 0.9rem 0.5rem;
   overflow: visible;
 }
 .gitee-widget .osc_git_box .osc_git_issuecommits > b {
   display: block;
-  margin: 0.9rem 0 0.35rem;
+  margin: 0.6rem 0 0.3rem;
 }
 .gitee-widget .osc_git_box .osc_git_issuecommits > b a {
   font-size: 0.75rem;
@@ -343,7 +343,7 @@ a.card:hover,
 .gitee-widget .osc_git_box .osc_git_main ul {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 0.25rem;
   margin: 0;
   padding: 0;
   font-size: 0.875rem;
@@ -351,7 +351,7 @@ a.card:hover,
 }
 .gitee-widget .osc_git_box .osc_git_main ul li {
   width: auto;
-  padding: 0.42rem 0.65rem;
+  padding: 0.3rem 0.6rem;
   white-space: normal;
   background-color: var(--bs-tertiary-bg);
   border: 1px solid var(--atz-surface-border);
@@ -391,14 +391,14 @@ a.card:hover,
 
 /* 页脚：分支 / 源码下载 一行，GITEE.COM 一行做弱化处理 */
 .gitee-widget .osc_git_box .osc_git_footer {
-  padding: 0.6rem 1rem;
+  padding: 0.4rem 0.9rem;
   font-size: 0.82rem;
   line-height: 1.5;
   background-color: var(--bs-tertiary-bg);
   border-top: 1px solid var(--atz-surface-border);
 }
 .gitee-widget .osc_git_box .osc_git_copyright {
-  padding: 0.45rem 1rem;
+  padding: 0.3rem 0.9rem;
   font-size: 0.72rem;
   font-weight: 400;
   letter-spacing: 0.14em;
