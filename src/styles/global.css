@@ -241,10 +241,11 @@ a.card:hover,
 }
 .gitee-widget .osc_git_box {
   padding: 0 !important; /* 挂件自己用了 !important，只能跟一个 */
-  border: 1px solid var(--atz-surface-border);
+  border: 1px solid rgba(var(--bs-primary-rgb), 0.45);
   background-color: var(--atz-surface);
   border-radius: 0.65rem;
   overflow: hidden;
+  box-shadow: 0 0.35rem 1.1rem rgba(var(--bs-primary-rgb), 0.1);
 }
 .gitee-widget .osc_git_box * {
   font-family: inherit;
@@ -264,8 +265,8 @@ a.card:hover,
   line-height: 1.5;
   padding: 0.7rem 1rem;
   overflow: visible;
-  background-color: var(--bs-tertiary-bg);
-  border-bottom: 1px solid var(--atz-surface-border);
+  background-color: rgba(var(--bs-primary-rgb), 0.1);
+  border-bottom: 1px solid rgba(var(--bs-primary-rgb), 0.24);
   border-radius: 0;
 }
 .gitee-widget .osc_git_box .osc_git_title h3 {
@@ -318,7 +319,8 @@ a.card:hover,
   padding: 0.85rem 1rem 0;
   font-size: 0.9rem;
   line-height: 1.75;
-  color: var(--bs-secondary-color);
+  color: var(--bs-body-color);
+  opacity: 0.85;
 }
 
 /* issues / 最近提交：把「issues:」这类粗体小标题做成站内的小标签样式 */
@@ -364,6 +366,13 @@ a.card:hover,
   max-width: 63%;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+/* 条目正文用正文色，比次级色更深、更清楚 */
+.gitee-widget .osc_git_box .osc_git_main ul li .row_left a {
+  color: var(--bs-body-color);
+}
+.gitee-widget .osc_git_box .osc_git_main ul li .row_left a:hover {
+  color: var(--bs-primary);
 }
 /* 右列是「作者 + 时间」，给足宽度，别把时间截掉 */
 .gitee-widget .osc_git_box .osc_git_main ul li .row_right {
