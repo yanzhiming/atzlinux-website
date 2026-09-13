@@ -296,6 +296,10 @@ watch(open, (v) => {
               <span>版权所有 © {{ SITE_NAME }} · 网站版权协议
                 <a :href="LICENSE_URL" target="_blank" rel="noopener noreferrer">{{ LICENSE }}</a>
               </span>
+              <span class="footer-sitemap">
+                <span class="mx-2 opacity-50">·</span>
+                <a href="/sitemap.xml" title="网站地图（sitemap.xml）">网站地图</a>
+              </span>
             </div>
           </div>
         </div>
@@ -583,6 +587,11 @@ watch(open, (v) => {
   opacity: 0.5 !important;
   width: auto !important;
 }
+/* 「· 网站地图」作为一组换行，避免窄屏下被拆成半行 */
+.footer-sitemap {
+  white-space: nowrap;
+}
+
 .footer-beian {
   background-color: #0a0c0f;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
@@ -592,6 +601,8 @@ watch(open, (v) => {
 .footer-beian a {
   color: rgba(255, 255, 255, 0.6);
   text-decoration: none;
+  /* 备案号、协议名、网站地图都不要在中间断行 */
+  white-space: nowrap;
 }
 .footer-beian a:hover {
   color: #fff;
