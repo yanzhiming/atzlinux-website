@@ -51,15 +51,21 @@ npm run build:spa  # 只构建 SPA（不预渲染），调试用
 │   ├── routes.json                   固定页面（首页/下载/软件/新闻/一键安装）的导航配置
 │   ├── downloads.json                iso 版本、镜像站点、历史版本
 │   └── software.json                 软件包列表（按分类/架构索引）
+├── .cnb.yml                          CNB 流水线：构建 + 部署到 EdgeOne Pages
+├── edgeone.json                      EdgeOne 路由配置（目录映射 / 伪静态 / 缓存）
+├── LICENSE                          网站源代码许可（MIT）
+├── LICENSE-CONTENT                  网站内容许可（CC BY-NC-ND 4.0）
 ├── public/                           构建时原样复制到产物根目录
-│   ├── logo.png                      站点图标
+│   ├── logo.png                      站内 logo（导航栏 / 首页 / 页脚）
+│   ├── favicon.png                   浏览器标签图标（由 favicon.ico 无损转换）
 │   ├── images/<host>/<路径>          正文图片（全部本地化，无远程引用）
 │   ├── atzlinux/download/            一键安装脚本、软件源公钥
 │   ├── doc/                          开发文档与会议资料 PDF
 │   ├── mirror/                       镜像站点信息页
 │   └── jz-recorde.txt                捐赠详单记录
 ├── scripts/
-│   └── prerender.js                  构建期预渲染（静态 HTML + sitemap + robots）
+│   ├── prerender.js                  构建期预渲染（静态 HTML + sitemap + robots）
+│   └── pipeline-build.sh             CNB 流水线构建脚本（构建 + 清理 + 产物校验）
 ├── src/
 │   ├── App.vue                       应用外壳：导航、移动端抽屉、页脚、回到顶部
 │   ├── main.js                       浏览器入口
@@ -73,7 +79,7 @@ npm run build:spa  # 只构建 SPA（不预渲染），调试用
 │   │   ├── nav.js                    导航、页脚、版本 Tab：从内容文件派生
 │   │   └── legacy.js                 老地址兼容表
 │   ├── router/index.js               路由表（含老地址规范化守卫）
-│   ├── utils/                        主题、SEO、滚动
+│   ├── utils/                        主题、SEO、滚动、剪贴板、分类配色
 │   ├── components/                   共享组件
 │   └── views/                        页面组件
 └── deploy/nginx.conf.sample          部署参考配置
@@ -289,6 +295,8 @@ uninstallUrl: https://gitee.com/atzlinux/debian-cn/blob/trixie/uninstall-all-apt
 ## 8. 图片
 
 正文图片一律用**本地绝对路径** `/images/...`，文件放在 `public/images/<host>/<路径>/`。
+站点图标约定：`public/favicon.png` 作浏览器标签图标（在 `index.html` 里用 `rel="icon"` 声明），
+`public/logo.png` 只作站内 logo，两者不要混用。
 站内已无任何远程图片引用（构建产物也验证过）。
 
 新增图片：
@@ -424,10 +432,78 @@ Debian 官网）、页脚「相关链接」、备案号、版权协议。
 - **404 页**：使用 `dist/404.html`。
 - 可选：按 `deploy/nginx.conf.sample` 对老地址做 301，把权重集中到新 URL。
 
+### EdgeOne 路由配置（`edgeone.json`）
+
+站点是全量预渲染的 SSG 产物，路由靠 `edgeone.json` 声明：
+
+| 配置 | 作用 |
+| --- | --- |
+| `rewrites` 里 21 条精确规则 | **目录请求映射 / 伪静态**：`/download` → `/download/index.html`，URL 不带 `.html` 后缀也返回静态 HTML |
+| `rewrites` 里 5 条目录直通 | `/assets/`、`/images/`、`/atzlinux/`、`/doc/`、`/mirror/` 原样返回，不被任何规则改写 |
+| `rewrites` 里 `/*/ ` → `/:splat/index.html` | 带尾斜杠的深层路径（如 `/skills/gpg/`）同样落到目录首页 |
+| `headers` | `/assets/` 长缓存（文件名带哈希，一年 immutable）；`/images/` 一天 |
+| `caches` | 边缘缓存时长：`/assets/` 一年、`/images/` 一周 |
+
+**两点与参考项目不同，都是有意为之：**
+
+1. **没有 `/*` → `/index.html` 的 SPA 兜底。** 本站是 SSG，产物里有 `404.html`，
+   EdgeOne 会自动把它用作未命中路径的 404 页；若加 SPA 兜底，所有不存在的地址都会
+   返回首页（200），产生软 404，反而害了 SEO。参考项目是纯 SPA + 客户端路由，才需要兜底。
+2. **没有 `"caches": [{"source": "/*", "cacheTtl": 0}]`。** EdgeOne 在每次部署后会自动
+   失效边缘缓存，因此静态站在边缘缓存 HTML 是安全的，不必逐个请求回源。
+
+> 补充：EdgeOne Pages 本身就会把 `/xxx` 解析到 `/xxx/index.html`
+> （实测：线上 `getdesk.top/windows` 返回的是预渲染页、canonical 指向自身，而该仓库并没有
+> `edgeone.json`）。上面的精确规则是把这个行为显式写出来，便于日后调整；
+> 深层路由（`/skills/<slug>`、`/news/<年>/<日期>` 等 100 多条）依赖平台自动解析，
+> 不逐条列举 —— rewrites 上限是 100 条，也列不下。
+
+配置文件按「部署根目录」读取，而流水线上传的是 `dist/`，所以
+`scripts/pipeline-build.sh` 会在构建后把 `edgeone.json` 复制进 `dist/`。
+
+### CNB 流水线部署到 EdgeOne Pages
+
+推送到 `main` 即自动触发 `.cnb.yml` 流水线，两个阶段：
+
+1. **build**（`scripts/pipeline-build.sh`）：`npm ci` → `npm run build`
+   （客户端构建 → SSR 构建 → 预渲染 233 个页面，生成 `sitemap.xml` / `robots.txt` / `404.html`）
+   → 复制 `edgeone.json` 进 `dist/` → 删除 `dist-ssr` 中间产物 →
+   校验产物（必需文件齐全、页面数 ≥ 200、sitemap 条目 ≥ 100、8 个关键页面含自身 canonical
+   与预渲染页壳、`edgeone.json` 的目录映射覆盖全部一级路由），任一不合格即中止。
+2. **deploy-eopages**：`tencentcom/deploy-eopages` 镜像把 `dist/` 推送到
+   EdgeOne Pages 项目 `atzlinux-website`。
+
+与参考项目 getdesk/web 的差异：本站的 `data/*.json` 和正文都在本仓库里随提交更新，
+没有外部数据源需要定期同步，因此**不设定时重建**，只保留 push 触发。
+
+前置条件（部署前需在 CNB / 腾讯云侧配置一次）：
+
+1. [EdgeOne 控制台](https://console.cloud.tencent.com/edgeone)创建 Pages 项目（Upload 类型），
+   名称 **`atzlinux-website`**，绑定自定义域名；名称若不同，需同步改 `.cnb.yml` 里的 `-n` 参数。
+2. 部署凭据复用 CNB 密钥仓库 `yanzhiming/getdesk/EO` 的 `getdesk-web.yml`
+   （**密钥仓库**类型，令牌与 API 都读不到，只有流水线 `imports` 能引用）：
+
+   ```yaml
+   EO_SECRET: <EdgeOne API 令牌>
+   VITE_API_BASE: ''   # 本站纯静态，用不到，忽略即可
+   ```
+
+   该文件在 deploy 阶段被 `imports` 引入，只用其中的 `EO_SECRET`；
+   build 阶段不引入（最小权限）。
+
 ## 许可
 
-网站内容版权协议：CC BY-NC-ND 4.0。
-《铜豌豆 Linux》项目源代码遵循 GPL-3.0。
+本站分层授权，具体见各文件：
+
+| 范围 | 许可 | 说明 |
+| --- | --- | --- |
+| 网站源代码<br>`src/`、`scripts/`、构建配置 | [MIT](./LICENSE) | 可自由使用、修改、再发布，保留版权声明即可 |
+| 网站内容<br>`content/`、`public/images/` | [CC BY-NC-ND 4.0](./LICENSE-CONTENT) | 允许署名非商业转载，不允许演绎修改 |
+| 《铜豌豆 Linux》安装脚本<br>`public/atzlinux/download/` | GPL-3.0 | 属于铜豌豆 Linux 项目本身，非本站代码 |
+
+站点页脚展示的「网站版权协议 CC BY-NC-ND 4.0」即指第二行的网站内容部分。
+
+第三方软件名称、图标与商标归各自权利人所有，本站仅作介绍与下载导航。
 
 ## 作者
 

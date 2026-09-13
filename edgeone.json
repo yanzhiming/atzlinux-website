@@ -1,0 +1,66 @@
+{
+  "rewrites": [
+    { "source": "/assets/*", "destination": "/assets/:splat" },
+    { "source": "/images/*", "destination": "/images/:splat" },
+    { "source": "/atzlinux/*", "destination": "/atzlinux/:splat" },
+    { "source": "/doc/*", "destination": "/doc/:splat" },
+    { "source": "/mirror/*", "destination": "/mirror/:splat" },
+
+    { "source": "/contact", "destination": "/contact/index.html" },
+    { "source": "/contribute", "destination": "/contribute/index.html" },
+    { "source": "/devel", "destination": "/devel/index.html" },
+    { "source": "/docs", "destination": "/docs/index.html" },
+    { "source": "/download", "destination": "/download/index.html" },
+    { "source": "/faq", "destination": "/faq/index.html" },
+    { "source": "/first-run", "destination": "/first-run/index.html" },
+    { "source": "/iso-install", "destination": "/iso-install/index.html" },
+    { "source": "/iso-mirrors", "destination": "/iso-mirrors/index.html" },
+    { "source": "/iso-type", "destination": "/iso-type/index.html" },
+    { "source": "/juanzeng", "destination": "/juanzeng/index.html" },
+    { "source": "/juanzeng-cloud-vm", "destination": "/juanzeng-cloud-vm/index.html" },
+    { "source": "/links", "destination": "/links/index.html" },
+    { "source": "/makeusb", "destination": "/makeusb/index.html" },
+    { "source": "/mirror", "destination": "/mirror/index.html" },
+    { "source": "/news", "destination": "/news/index.html" },
+    { "source": "/skills", "destination": "/skills/index.html" },
+    { "source": "/skills-tech", "destination": "/skills-tech/index.html" },
+    { "source": "/software", "destination": "/software/index.html" },
+    { "source": "/software-ecosystem", "destination": "/software-ecosystem/index.html" },
+    { "source": "/software-source", "destination": "/software-source/index.html" },
+    { "source": "/yjaz", "destination": "/yjaz/index.html" },
+
+    { "source": "/*/", "destination": "/:splat/index.html" }
+  ],
+
+  "headers": [
+    {
+      "source": "/assets/*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/images/*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
+    }
+  ],
+
+  "caches": [
+    {
+      "source": "/assets/*",
+      "cacheTtl": 31536000
+    },
+    {
+      "source": "/images/*",
+      "cacheTtl": 604800
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+网站内容版权协议
+================
+
+本仓库中**网站内容**部分使用：
+
+    知识共享 署名-非商业性使用-禁止演绎 4.0 国际
+    (CC BY-NC-ND 4.0)
+
+协议中文说明页：
+
+    https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh
+
+协议全文（法律文本）：
+
+    https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode.zh
+
+
+适用范围
+--------
+
+适用（网站内容）：
+
+  - content/ 下的全部 Markdown 文章正文（doc、news、skills、faq 等）
+  - public/images/ 下的图片
+  - 站点上呈现的文案、说明文字
+
+不适用（另有许可）：
+
+  - 网站源代码（src/、scripts/、构建配置等）
+    —— 见 LICENSE，MIT License
+  - public/atzlinux/download/ 下的安装脚本
+    —— 属于《铜豌豆 Linux》项目，遵循 GPL-3.0
+  - 文中引用的第三方软件名称、图标、商标
+    —— 归各自权利人所有，本站仅作介绍与下载导航
+
+
+说明
+----
+
+CC BY-NC-ND 4.0 允许他人在**署名、非商业使用、不做演绎修改**的前提下自由
+转载、复制、传播本站内容；如需商业使用或修改后再发布，请先联系我们获得授权。
+
+本协议沿用自重构前的老站仓库 atzlinux/www，保持一致。
