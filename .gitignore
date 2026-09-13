@@ -1,0 +1,17 @@
+# 依赖与构建产物
+node_modules/
+dist/
+dist-ssr/
+
+# 干净的对外副本（由 rsync 生成，不重复提交）
+/www/
+
+# 编辑器与系统
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# 日志
+*.log
+npm-debug.log*

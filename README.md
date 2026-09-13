@@ -1,0 +1,434 @@
+# 铜豌豆 Linux 官网
+
+《铜豌豆 Linux》（atzlinux）官方网站。原站是 Bootstrap 4 + SSI 服务器端包含的静态 HTML，
+现已重构为 **Vite + Vue 3 + Bootstrap 5 + Markdown**，并在构建期生成静态 HTML（SSG）。
+
+- 线上地址：<https://www.atzlinux.com>
+- 重构作者：Siem <yan@zhiming.xyz>
+
+**核心特点：站点内容与结构全部由 Markdown 驱动。** 新增一个页面 = 新建一个 `.md`
+（写几个 frontmatter 字段），导航、页脚、文档索引、预渲染页面与 sitemap 会自动更新，
+不需要改任何代码或配置文件。
+
+## 技术栈
+
+| 项 | 说明 |
+| --- | --- |
+| 框架 | Vue 3（Composition API + `<script setup>`） |
+| 路由 | Vue Router 4（HTML5 History，全部同步引入，切页无等待） |
+| 构建 | Vite 6 |
+| 样式 | Bootstrap 5.3（CSS 变量主题）+ Font Awesome 6 |
+| 内容 | Markdown（`markdown-it` + `markdown-it-anchor` + `markdown-it-container`），构建期解析 |
+| 代码高亮 | `highlight.js`（按需注册语言） |
+| 预渲染 | `vue/server-renderer` 逐路由输出静态 HTML（纯 Node，无需浏览器） |
+| 数据 | `data/*.json`（软件包列表、iso 下载信息、固定页面路由） |
+
+## 快速开始
+
+```bash
+npm install
+
+npm run dev        # 开发服务器 http://localhost:5173
+npm run build      # 生产构建 + SSG 预渲染，产物在 dist/
+npm run preview    # 本地预览构建产物
+npm run build:spa  # 只构建 SPA（不预渲染），调试用
+```
+
+> 若 5173 被占用，Vite 会自动改用 5174/5175，以终端输出的地址为准。
+
+## 目录结构
+
+```
+.
+├── content/                          ← 站点内容（日常维护只改这里）
+│   ├── docs/<slug>.md                普通内容页，路由 /<slug>
+│   ├── skills/<slug>.md              使用技巧单篇，路由 /skills/<slug>
+│   │   └── _section.md               该分区的标题/图标/说明/导航顺序
+│   ├── faq/<slug>.md                 常见问题单篇，路由 /faq/<slug>
+│   │   └── _section.md               同上
+│   └── news/<year>/<YYYYMMDD>.md     新闻，路由 /news/<year>/<YYYYMMDD>
+├── data/                             ← 结构化数据
+│   ├── routes.json                   固定页面（首页/下载/软件/新闻/一键安装）的导航配置
+│   ├── downloads.json                iso 版本、镜像站点、历史版本
+│   └── software.json                 软件包列表（按分类/架构索引）
+├── public/                           构建时原样复制到产物根目录
+│   ├── logo.png                      站点图标
+│   ├── images/<host>/<路径>          正文图片（全部本地化，无远程引用）
+│   ├── atzlinux/download/            一键安装脚本、软件源公钥
+│   ├── doc/                          开发文档与会议资料 PDF
+│   ├── mirror/                       镜像站点信息页
+│   └── jz-recorde.txt                捐赠详单记录
+├── scripts/
+│   └── prerender.js                  构建期预渲染（静态 HTML + sitemap + robots）
+├── src/
+│   ├── App.vue                       应用外壳：导航、移动端抽屉、页脚、回到顶部
+│   ├── main.js                       浏览器入口
+│   ├── entry-server.js               SSG 入口（构建期在 Node 中执行）
+│   ├── site.js                       站点级常量（站名、SEO、外链、备案）
+│   ├── styles/global.css             品牌主题与 Markdown 正文排版
+│   ├── content/
+│   │   ├── markdown.js               Markdown 渲染管线（锚点、提示块、高亮、frontmatter）
+│   │   ├── index.js                  普通内容页 / 新闻装载
+│   │   ├── sections.js               使用技巧 / 常见问题装载
+│   │   ├── nav.js                    导航、页脚、版本 Tab：从内容文件派生
+│   │   └── legacy.js                 老地址兼容表
+│   ├── router/index.js               路由表（含老地址规范化守卫）
+│   ├── utils/                        主题、SEO、滚动
+│   ├── components/                   共享组件
+│   └── views/                        页面组件
+└── deploy/nginx.conf.sample          部署参考配置
+```
+
+---
+
+# 内容管理
+
+日常维护基本只需要动 `content/` 目录。下面按「想做什么」组织。
+
+## 1. 新增一个普通页面
+
+在 `content/docs/` 新建 `<名字>.md`，**文件名就是 URL**：`content/docs/join-us.md` → `/join-us`。
+
+```markdown
+---
+title: 加入我们
+description: 一句话描述，显示在 /docs 索引卡片上，也是搜索引擎的 description。
+group: 项目            # 决定 /docs 索引里的分组
+order: 50              # 同组内排序，越小越靠前
+navOrder: 85           # 顶部导航顺序（越小越靠前）
+navLabel: 加入我们      # 导航文字，不写则用 title
+icon: fa-solid fa-users
+footerOrder: 65        # 可选：页脚「站内导航」顺序
+toc: true              # 可选：false 则不显示右侧页内目录
+---
+
+正文从二级标题开始（页面标题由 title 自动渲染，正文不要再写一遍大标题）。
+```
+
+### frontmatter 字段一览
+
+| 字段 | 必填 | 作用 |
+| --- | --- | --- |
+| `title` | ✅ | 页面标题，用于 `<title>`、导航、索引卡片 |
+| `description` | | meta description 与 `/docs` 索引卡片文字 |
+| `group` | | `/docs` 索引里的分组名（如 `入门`/`项目`/`支持`） |
+| `order` | | 同组内排序 |
+| `navOrder` | | **顶部导航顺序；不写则不出现在导航** |
+| `navLabel` | | 导航显示文字，默认用 `title` |
+| `icon` | | Font Awesome 图标类名（导航与卡片用） |
+| `footerOrder` | | 页脚「站内导航」顺序；不写则不出现在页脚 |
+| `toc` | | `false` 关闭右侧页内目录 |
+| `slug` | | 覆盖由文件名推导的路由（少用） |
+| `noindex` | | `true` 时不单独成页（用于给其它页面提供数据的文件） |
+| `updated` | | 最后更新日期，显示在页面信息里 |
+
+**只想让页面可访问、不进导航**：不写 `navOrder` 即可。页面仍会预渲染、仍出现在 `/docs` 索引。
+
+### 加完就生效
+
+新增文件后重新 `npm run build`（或 dev 模式下热更新），以下内容**全部自动更新**：
+
+- 顶部导航与页脚（按 `navOrder` / `footerOrder`）
+- `/docs` 文档索引
+- 该页面的预渲染静态 HTML
+- `sitemap.xml`
+
+## 2. 新增一条新闻
+
+在 `content/news/<年份>/<YYYYMMDD>.md` 新建文件，**文件名必须是 8 位日期**：
+
+```markdown
+---
+title: 《铜豌豆 Linux》12.16.1 版本发布
+date: 2026-10-01
+summary: 列表页摘要，一句话说明这次更新，可选
+tag: 版本发布          # 可选，列表页显示为标签
+author: 肖盛文         # 可选
+---
+
+正文…
+```
+
+新闻列表、年份归档、首页「最新动态」都会自动更新。左侧年份归档是按年份自动生成的，
+点年份会切到 `/news/<年份>`。
+
+## 3. 新增使用技巧 / 常见问题
+
+这两类是「列表页 + 单篇」结构：用户从 `/skills`、`/faq` 的卡片列表点进单篇。
+
+在 `content/skills/` 或 `content/faq/` 新建 `<slug>.md`，**文件名就是 URL 末段**
+（`content/faq/no-wifi.md` → `/faq/no-wifi`）：
+
+```markdown
+---
+title: 装完连不上网怎么办？
+description: 一句话说明，显示在列表卡片上
+category: 系统使用      # 列表页按它分组
+icon: fa-solid fa-wifi
+order: 100             # 列表内排序
+---
+
+答案正文…
+```
+
+- `category` 决定分组。**新分类名会自动生成新的分组**，不需要改代码。
+- `icon` 建议复用同类条目的图标，保持列表视觉一致。
+- 列表页**没有搜索和筛选**（只有软件页保留），所以 `description` 要写得让人一眼能挑出来。
+
+### 分区的标题与说明
+
+`/skills`、`/faq` 列表页顶部的标题、图标、说明来自各自目录下的 `_section.md`：
+
+```markdown
+---
+title: 使用技巧
+description: 《铜豌豆 Linux》桌面使用技巧：从 grub 启动项、自动登录…（列表页描述）
+icon: fa-solid fa-lightbulb
+navOrder: 60
+navLabel: 使用技巧
+footerOrder: 30        # 可选
+---
+```
+
+> 下划线开头的文件（`_section.md`）不会被当作内容条目，是约定的元数据文件。
+
+## 4. 给子节加锚点
+
+老站是「一篇长文 + 页内锚点」，现在拆成了单篇。**正文里的子标题可以带显式锚点**：
+
+```markdown
+### 安装 nodm 软件包方式 #nodm
+```
+
+会生成 `id="nodm"`，并使老地址 `/skills#nodm` 自动打开所属单篇并定位到该小节。
+渲染后 `#nodm` 标记会从显示文字中移除。
+
+## 5. 发布新版本（更新下载信息）
+
+编辑 `data/downloads.json`：
+
+```jsonc
+{
+  "current": {
+    "version": "12.16.1",
+    "releaseDate": "2026-10-01",
+    "newsPath": "/news/2026/20261001",   // 指向对应的新闻
+    "debianBase": "Debian 12 bookworm"
+  },
+  "architectures": [
+    {
+      "id": "amd64",
+      "current": true,
+      "version": "12.16.1",
+      "releaseDate": "2026-10-01",
+      "size": "约 4.2 G",
+      "newsPath": "/news/2026/20261001",
+      "checksum": "https://www.atzlinux.com/atzlinux-cd/12.16.1/amd64/iso-dvd/",
+      "mirrors": [
+        { "name": "湖南长沙电信家用网络", "note": "50Mbps 带宽", "url": "https://hncsdxwq.atzlinux.com:1880/atzlinux-cd/12.16.1/amd64/iso-dvd/atzlinux-12.16.1-amd64-DVD-1.iso" }
+      ],
+      "history": [ /* 旧版本会被归档到这里 */ ]
+    }
+  ],
+  "tips": [ /* 下载页的注意事项 */ ]
+}
+```
+
+**发布新版本的步骤**：把旧的 `version`/`releaseDate`/`mirrors` 整组挪进 `history`，
+再把新的填进当前字段。下载页的架构切换、镜像弹窗、历史版本表都读这个文件。
+
+## 6. 更新软件列表
+
+编辑 `data/software.json`：
+
+```jsonc
+{
+  "sections": ["铜豌豆系统", "通信", "办公"],   // 分类顺序
+  "packages": [
+    {
+      "name": "微信",                    // 显示名
+      "pkg": "wechat-atzlinux",          // 包名
+      "section": "通信",                 // 分类
+      "summary": "一句话说明",
+      "instsize": "安装后大小",
+      "dlsize": "下载大小",
+      "archs": ["amd64", "arm64"]        // 支持的架构
+    }
+  ]
+}
+```
+
+软件页支持搜索、分类筛选、架构筛选与分页，全部基于这个文件。
+
+## 7. 新增「一键安装」的版本 Tab
+
+版本 Tab 由 `content/docs/yjaz-v*.md` 派生。新增一个版本（例如 v13）：
+
+1. 复制 `content/docs/yjaz-v12.md` 为 `yjaz-v13.md`
+2. 改 frontmatter：
+
+```markdown
+---
+title: 一键安装脚本（13 版本）
+noindex: true            # 保持：由 /yjaz 的 Tab 承载，不单独成页
+description: …
+order: 5                 # 越小越靠前（决定 Tab 顺序）
+section: yjaz            # 固定值，标记它属于一键安装页
+yjazVersion: "13"        # Tab 的版本号
+debianBase: Debian 13.x（Trixie）
+badge: 推荐               # 可选：Tab 上的角标
+architectures: ["amd64（x86_64，Intel / AMD 64 位）"]
+scriptName: install-all-single-script-v13.sh
+appStore: 铜豌豆应用商店 (第 13 版本)
+uninstallUrl: https://gitee.com/atzlinux/debian-cn/blob/trixie/uninstall-all-apt-v13.sh
+---
+```
+
+新 Tab 自动出现。页面标题与图标取带 `pageTitle` / `pageIcon` 的那个文件。
+
+## 8. 图片
+
+正文图片一律用**本地绝对路径** `/images/...`，文件放在 `public/images/<host>/<路径>/`。
+站内已无任何远程图片引用（构建产物也验证过）。
+
+新增图片：
+
+```bash
+# 1) 下载到对应路径（以 host 建目录，便于追溯来源）
+curl -o public/images/www.example.com/pics/shot.png https://www.example.com/pics/shot.png
+
+# 2) Markdown 里引用
+![说明](/images/www.example.com/pics/shot.png)
+```
+
+大图建议先压缩（长边 ≤1600px、JPEG 质量 ~82），单张控制在 300KB 以内。
+
+### 图片表格的统一样式
+
+正文里的图片可以直接放在 HTML 表格里，站内预置了几个类名让尺寸统一、不因原图比例差异显得凌乱：
+
+| 类名 | 用途 |
+| --- | --- |
+| `class="jz-pay"` + `img.jz-qr` | 并排的二维码（联系方式页用） |
+| `class="jz-receipts"` + `img.jz-receipt` | 等高的凭证截图 |
+| `class="jz-spec"` | 硬件配置表（左列灰底） |
+| `class="jz-glory"` | 长名单表格（日期列定宽） |
+| `class="jz-contact-outer"` | 三列联系方式（图片行 + 说明行） |
+
+## 9. 正文支持的写法
+
+Markdown 由 `src/content/markdown.js` 渲染，除标准语法外还支持：
+
+**提示块**：
+
+```markdown
+::: tip 小提示
+提示内容
+:::
+```
+
+可用类型：`tip`（提示）、`note`（说明）、`warning`（注意）、`danger`（警告）。
+
+**横向条目清单**（适合软件包这类短条目，避免竖向占满一屏）：
+
+```markdown
+::: list
+- QQ
+- 微信
+- WPS
+:::
+```
+
+**折叠区**（收纳可选内容，保持页面精简）：
+
+```html
+<details class="md-details">
+<summary>展开查看详细步骤</summary>
+
+这里的内容默认收起。
+
+</details>
+```
+
+**代码块**：用围栏写法，右上角会自动悬浮出语言标签和复制按钮（标签取围栏后面的语言名）：
+
+```bash
+apt update
+apt -y upgrade
+```
+
+工具条挂在滚动容器外层，所以手机上左右滑动代码时标签和复制按钮**不会跟着位移**。
+老站迁移过来的裸 `<pre>…</pre>` 也会由前端自动补上复制按钮，只是没有语言标签。
+
+**页内锚点**：写在标题尾部 —— `## 添加软件源 #addapt` 生成 `id="addapt"`。
+
+**内联 HTML** 会被原样保留（老站迁移过来的 `<table>`、`<img>` 等片段可以直接用）。
+
+> 注意：HTML 块（如 `<table>`）**内部不会再解析 Markdown**。所以表格单元格里要用
+> `<strong>`、`<a>` 而不是 `**粗体**`、`[文字](链接)`。
+
+## 10. 修改站名、SEO、备案、外部链接
+
+改 `src/site.js`：站名、站点 URL、默认 description/keywords、外部链接（码云、软件源、
+Debian 官网）、页脚「相关链接」、备案号、版权协议。
+
+`index.html` 的 `<title>` / `<meta>` 是首屏兜底值（预渲染会逐页覆盖），改动站点级文案时
+两处保持一致即可。
+
+## 11. 各配置的位置一览
+
+| 想改什么 | 改哪里 |
+| --- | --- |
+| 顶部导航的增删与顺序 | 内容文件的 `navOrder` / `navLabel` / `icon` |
+| 页脚「站内导航」 | 内容文件的 `footerOrder` |
+| 首页 / 下载 / 软件 / 新闻 / 一键安装 | `data/routes.json` |
+| 使用技巧 / 常见问题的标题与说明 | `content/skills/_section.md`、`content/faq/_section.md` |
+| 一键安装的版本 Tab | `content/docs/yjaz-v*.md` |
+| 下载版本与镜像 | `data/downloads.json` |
+| 软件包列表 | `data/software.json` |
+| 站名 / SEO / 备案 / 外链 | `src/site.js` |
+| 品牌配色、Markdown 排版 | `src/styles/global.css` |
+
+---
+
+## 老地址兼容
+
+老站页面是 `xxx.htm`，已被外部链接和搜索引擎大量收录，重构后必须继续可访问。兼容分三层：
+
+1. **路由 `alias`**：`/devel.htm`、`/allpackages.htm`、`/download-iso.htm` 等映射到新页面
+   （见 `src/content/legacy.js` 的 `LEGACY_ALIASES`）。
+2. **`.htm` 后缀兜底**：路由守卫统一去掉后缀，`/skills-tech.htm`、
+   `/News/2024/20241006.htm` 这类地址也能正常打开。
+3. **老锚点落到单篇**：`/skills#nodm` 会跳到 `/skills/autologin#nodm`（该锚点所属的单篇）。
+4. **老首页页内锚点改跳独立页面**：老首页把整段安装教程放在首页，重构后拆成
+   `/iso-install`、`/first-run`，因此 `/#partman`、`/#login` 这类「首页 + hash」由
+   路由守卫按 `HOME_ANCHOR_ROUTES`（同样在 `src/content/legacy.js`）改跳过去。
+
+预渲染会为这些老地址**单独产出静态文件**（如 `dist/devel.htm`），保证不经过 JS 也能直接命中内容；
+其 `canonical` 指向新的规范路径，避免搜索引擎重复收录。
+
+## 构建与部署
+
+`npm run build` 依次执行：
+
+1. `vite build` —— 客户端产物输出到 `dist/`
+2. `vite build --ssr src/entry-server.js --outDir dist-ssr` —— SSR 产物
+3. `node scripts/prerender.js` —— 逐路由渲染静态 HTML，并生成 `sitemap.xml`、`robots.txt`、`404.html`
+
+`dist/` 是纯静态目录，可托管于任意静态服务器 / CDN。
+
+### 部署要点
+
+- **必须把目录请求映射到 `index.html`**：预渲染为每个路由生成 `<path>/index.html`，
+  静态服务器需支持该映射（nginx 的 `try_files $uri $uri/ $uri/index.html`）。
+- **404 页**：使用 `dist/404.html`。
+- 可选：按 `deploy/nginx.conf.sample` 对老地址做 301，把权重集中到新 URL。
+
+## 许可
+
+网站内容版权协议：CC BY-NC-ND 4.0。
+《铜豌豆 Linux》项目源代码遵循 GPL-3.0。
+
+## 作者
+
+- **Siem** — <yan@zhiming.xyz>

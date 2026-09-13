@@ -1,0 +1,18 @@
+{
+  "_comment": "由 Vue 组件渲染、没有对应 markdown 的固定页面。普通内容页不用写在这里——在 content/docs/ 新建 .md 并加 navOrder 即可自动进导航。",
+  "_fields": {
+    "to": "路由路径",
+    "label": "顶部导航文字",
+    "icon": "Font Awesome 图标类名",
+    "navOrder": "顶部导航顺序（越小越靠前），不写则不进导航",
+    "footerOrder": "页脚站内导航顺序，不写则不进页脚",
+    "footerLabel": "页脚显示文字，默认与 label 相同"
+  },
+  "pages": [
+    { "to": "/", "label": "首页", "icon": "fa-solid fa-house", "navOrder": 10 },
+    { "to": "/yjaz", "label": "一键安装", "icon": "fa-solid fa-wand-magic-sparkles", "navOrder": 20 },
+    { "to": "/software", "label": "软件", "icon": "fa-solid fa-box-open", "navOrder": 30, "footerOrder": 20, "footerLabel": "软件列表" },
+    { "to": "/download", "label": "下载", "icon": "fa-solid fa-download", "navOrder": 40, "footerOrder": 30, "footerLabel": "ISO 下载" },
+    { "to": "/news", "label": "新闻", "icon": "fa-regular fa-newspaper", "navOrder": 50, "footerOrder": 40 }
+  ]
+}

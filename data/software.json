@@ -1,0 +1,3555 @@
+{
+ "version": "12.14.1",
+ "generatedFrom": "allpackages-x86_64-v12-section.json",
+ "sections": [
+  "Debian系统",
+  "会议",
+  "办公",
+  "图片",
+  "地图",
+  "字体",
+  "操作系统",
+  "文档",
+  "未分类",
+  "浏览器",
+  "游戏",
+  "硬件",
+  "程序语言",
+  "编辑器",
+  "网络下载",
+  "视频",
+  "词典",
+  "远程操作",
+  "通信",
+  "邮件",
+  "金融",
+  "铜豌豆系统",
+  "需删除旧软件",
+  "音乐"
+ ],
+ "packages": [
+  {
+   "name": "Debian 11 官方软件源",
+   "pkg": "debian-mirror-bullseye",
+   "section": "Debian系统",
+   "summary": "添加 Debian 11 官方软件源，其版本号是 bullseye",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "Debian 11 官方软件源 中科大镜像",
+   "pkg": "debian-mirror-bullseye-ustc-apt-source",
+   "section": "Debian系统",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "Debian 11 官方软件源 腾讯镜像",
+   "pkg": "debian-mirror-bullseye-tencent-apt-source",
+   "section": "Debian系统",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "Debian 12 官方软件源",
+   "pkg": "debian-mirror-bookworm",
+   "section": "Debian系统",
+   "summary": "添加 Debian 12 官方软件源，其版本号是 bookworm",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "Debian 12 官方软件源 中科大镜像",
+   "pkg": "debian-mirror-bookworm-ustc-apt-source",
+   "section": "Debian系统",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "Debian 12 官方软件源 腾讯镜像",
+   "pkg": "debian-mirror-bookworm-tencent-apt-source",
+   "section": "Debian系统",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "Debian 12 软件源 教育网联合镜像",
+   "pkg": "debian-mirror-bookworm-cernet-apt-source",
+   "section": "Debian系统",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "Debian 13 官方软件源",
+   "pkg": "debian-mirror-13-trixie",
+   "section": "Debian系统",
+   "summary": "添加 Debian 13 官方软件源，其版本号是 trixie",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "Debian 13 官方软件源 中科大镜像",
+   "pkg": "debian-mirror-13-trixie-ustc-apt-source",
+   "section": "Debian系统",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "Debian 13 官方软件源 腾讯镜像",
+   "pkg": "debian-mirror-13-trixie-tencent-apt-source",
+   "section": "Debian系统",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "Debian 13 软件源 教育网联合镜像",
+   "pkg": "debian-mirror-13-trixie-cernet-apt-source",
+   "section": "Debian系统",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "Debian 官方软件源公钥",
+   "pkg": "debian-archive-keyring",
+   "section": "Debian系统",
+   "summary": "Debian 官方软件源需要",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "apt 软件源镜像工具",
+   "pkg": "apt-mirror2",
+   "section": "Debian系统",
+   "summary": "支持 非 80 443 端口 apt 软件源镜像",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64"
+   ]
+  },
+  {
+   "name": "zoom 视频会议",
+   "pkg": "zoom",
+   "section": "会议",
+   "summary": "",
+   "instsize": "266 MB",
+   "dlsize": "71.5 MB",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "腾讯会议",
+   "pkg": "wemeet",
+   "section": "会议",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "onlyoffice",
+   "pkg": "onlyoffice-desktopeditors",
+   "section": "办公",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64"
+   ]
+  },
+  {
+   "name": "wps 办公软件",
+   "pkg": "wps-office",
+   "section": "办公",
+   "summary": "商业软件，个人非商业用途可免费使用。请先安装 ttf-mscorefonts-atzlinux 字体软件包",
+   "instsize": "1,140 MB",
+   "dlsize": "283 MB",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "为知笔记",
+   "pkg": "wiznote",
+   "section": "办公",
+   "summary": "",
+   "instsize": "281 MB",
+   "dlsize": "76.8 MB",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "有道云笔记",
+   "pkg": "ynote-desktop",
+   "section": "办公",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64"
+   ]
+  },
+  {
+   "name": "永中 office",
+   "pkg": "yozo-office",
+   "section": "办公",
+   "summary": "在使用前，请参阅此文档修改，<a href=\"https://blog.51cto.com/799699607/6022530\" target=\"_blank\">https://blog.51cto.com/799699607/6022530</a>",
+   "instsize": "541 MB",
+   "dlsize": "195 MB",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "钉钉官方版",
+   "pkg": "com.alibabainc.dingtalk",
+   "section": "办公",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "飞书(Feishu)",
+   "pkg": "bytedance-feishu-stable",
+   "section": "办公",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "draw.io 绘图软件",
+   "pkg": "draw.io",
+   "section": "图片",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "pencil 原型图",
+   "pkg": "pencil",
+   "section": "图片",
+   "summary": "",
+   "instsize": "230 MB",
+   "dlsize": "88.5 MB",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "pho 看图软件",
+   "pkg": "pho",
+   "section": "图片",
+   "summary": "使用键盘操作的看图软件",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "png2svg",
+   "pkg": "png2svg",
+   "section": "图片",
+   "summary": "png 图片格式转换为 svg 格式的命令行工具",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "国旗图标",
+   "pkg": "iso-flag-png",
+   "section": "图片",
+   "summary": "/usr/share/iso-flag-png/ 目录",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "国旗图标",
+   "pkg": "iso-flags-svg",
+   "section": "图片",
+   "summary": "/usr/share/iso-flags-svg/ 目录，svg 格式",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "圆形国旗图标",
+   "pkg": "circle-flags-svg",
+   "section": "图片",
+   "summary": "/usr/share/circle-flags-svg/ 目录",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "大图转换",
+   "pkg": "com.bigjpg.web",
+   "section": "图片",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "妙有画板",
+   "pkg": "mydraw",
+   "section": "图片",
+   "summary": "部分桌面环境下，需要手工安装相关软件包才能够正确启动程序：apt install gambas3-gb-qt5 gambas3-gb-qt5-webkit gambas3-gb-form-stock gambas3-gb-inotify gambas3-gb-sdl2-audio gambas3-gb-dbus-trayicon gambas3-gb-qt5-x11",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "文本捕手",
+   "pkg": "ocrhunter",
+   "section": "图片",
+   "summary": "部分桌面环境下，需要手工安装相关软件包才能够正确启动程序：apt install gambas3-gb-qt5 gambas3-gb-qt5-webkit gambas3-gb-form-stock gambas3-gb-inotify gambas3-gb-sdl2-audio gambas3-gb-dbus-trayicon gambas3-gb-qt5-x11",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "苹果系统 icns 图标转换工具包",
+   "pkg": "icnsutils",
+   "section": "图片",
+   "summary": "命令行工具",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "google 地球",
+   "pkg": "google-earth-pro-stable",
+   "section": "地图",
+   "summary": "",
+   "instsize": "241 MB",
+   "dlsize": "56.5 MB",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "奥维互动地图",
+   "pkg": "ovital-map",
+   "section": "地图",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64"
+   ]
+  },
+  {
+   "name": "网页版百度地图",
+   "pkg": "app.web.baidu.map",
+   "section": "地图",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "Intel 开源字体 Intel One Mono",
+   "pkg": "fonts-intelone-mono-ttf",
+   "section": "字体",
+   "summary": "无中文字符",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "wps 字体",
+   "pkg": "wps-office-fonts",
+   "section": "字体",
+   "summary": "商业软件，个人非商业用途可免费使用",
+   "instsize": "169 MB",
+   "dlsize": "72.7 MB",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "优设好身体",
+   "pkg": "fonts-cjk-cn-youshehaoshenti",
+   "section": "字体",
+   "summary": "免费商用",
+   "instsize": "3,351 kB",
+   "dlsize": "1,855 kB",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "免费商用中文字体",
+   "pkg": "fonts-zh-cn-business-free-atzlinux",
+   "section": "字体",
+   "summary": "<a href=\"https://gitee.com/atzlinux/fonts-zh-cn-business-free-atzlinux#note_2235091\" target=\"_blank\">版权详情</a>",
+   "instsize": "164 MB",
+   "dlsize": "74.4 MB",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "国标字体",
+   "pkg": "gb-fonts",
+   "section": "字体",
+   "summary": "支持 GB18030-2022 国标字体",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64"
+   ]
+  },
+  {
+   "name": "字体-Acy手写体",
+   "pkg": "fonts-cjk-cn-acy",
+   "section": "字体",
+   "summary": "作者称免 & 简体中文 & 手写体 &",
+   "instsize": "",
+   "dlsize": "3.7 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-Babelstone 中国象棋棋子",
+   "pkg": "fonts-babelstone-xiangqi",
+   "section": "字体",
+   "summary": "SIL-1.1 & 图案 & 彩色/黑白图案 & 含三种字体格式：TTF/WOFF/WOFF2",
+   "instsize": "",
+   "dlsize": "0.4 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-Cascadia Code",
+   "pkg": "fonts-cascadia-code",
+   "section": "字体",
+   "summary": "SIL-1.1 & 英文 & 等宽 & 微软 Cascadia Code 编程英文等宽字体",
+   "instsize": "",
+   "dlsize": "1.4 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-JetBrains Mono",
+   "pkg": "fonts-jetbrains-mono",
+   "section": "字体",
+   "summary": "SIL-1.1 / Apache-2 & 英文 & 英文等宽 & 英文编程字体",
+   "instsize": "",
+   "dlsize": "0.7 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-一点明体",
+   "pkg": "fonts-cjk-zh-iming",
+   "section": "字体",
+   "summary": "IPA-1 & 简繁混用 & 古籍印刷宋体 & 输入简体中文，显示为繁体",
+   "instsize": "",
+   "dlsize": "59 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-优设标题黑",
+   "pkg": "fonts-cjk-cn-youshebiaotihei",
+   "section": "字体",
+   "summary": "作者称免 & 简体中文 & 标题黑体 &",
+   "instsize": "",
+   "dlsize": "0.9 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-全字库说文解字",
+   "pkg": "fonts-cns11643-shuowenjiezi",
+   "section": "字体",
+   "summary": "中国台湾政府资料开放授权条款-第1版 & 繁体 & 篆书 & 简体中文缺字较多。可以免费商用",
+   "instsize": "",
+   "dlsize": "7.2 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-全濑体",
+   "pkg": "fonts-max-cjkfonts",
+   "section": "字体",
+   "summary": "SIL-1.1 & 简体+繁体 & 手写体 & 基于日系 SetoFont 濑户字体，增补繁体和简体中文",
+   "instsize": "",
+   "dlsize": "18.2 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-刻石录颜体、 刻石录钢笔鹤体",
+   "pkg": "fonts-cjk-tc-keshilu",
+   "section": "字体",
+   "summary": "GPL-2 & 繁体中文 & 书法体 &",
+   "instsize": "",
+   "dlsize": "13 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-包图小白体",
+   "pkg": "fonts-cjk-cn-baotuxiaobaiti",
+   "section": "字体",
+   "summary": "作者称免 & 简体中文 & 创意体 &",
+   "instsize": "",
+   "dlsize": "2.8 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-品如手写体",
+   "pkg": "fonts-cjk-cn-pinrushouxieti",
+   "section": "字体",
+   "summary": "作者称免 & 简体中文 & 硬笔手写体 &",
+   "instsize": "",
+   "dlsize": "3.5 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-国旗图案、海事旗图案",
+   "pkg": "fonts-babelstone-flags",
+   "section": "字体",
+   "summary": "SIL-1.1 & 图案 & 彩色图案 & 含三种字体格式：TTF/WOFF/WOFF2",
+   "instsize": "",
+   "dlsize": "3.2 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-字体视界法棍体、法棍体拼音版",
+   "pkg": "fonts-cjk-cn-ztsj-baguettefont",
+   "section": "字体",
+   "summary": "作者称免 & 简体中文 & 创意体 & 含2款字体",
+   "instsize": "",
+   "dlsize": "4.7 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-寒蝉手拙体",
+   "pkg": "fonts-cjk-cn-hcszt",
+   "section": "字体",
+   "summary": "作者称免 & 简体中文 & 手写体 &",
+   "instsize": "",
+   "dlsize": "0.8 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-小赖字体",
+   "pkg": "fonts-cjk-zh-seto-xiaolai",
+   "section": "字体",
+   "summary": "SIL-1.1 & 简体+繁体 & 手写体 &",
+   "instsize": "",
+   "dlsize": "31 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-庞门正道 系列 3款免费字体",
+   "pkg": "fonts-cjk-cn-pangmenzhengdao-free",
+   "section": "字体",
+   "summary": "作者称免 & 简体中文 & 创意体 & 庞门正道轻松体、庞门正道粗书体、庞门正道标题体",
+   "instsize": "",
+   "dlsize": "9.8 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-思源宋体CN、思源黑体CN、思源等宽JP",
+   "pkg": "fonts-adobe-source-han-cn",
+   "section": "字体",
+   "summary": "SIL-1.1 & 简体+繁体 & 宋体、黑体、等宽 & 含3款字体：思源宋体CN、思源黑体CN、思源等宽JP。",
+   "instsize": "",
+   "dlsize": "38 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-悠哉手写体",
+   "pkg": "fonts-cjk-zh-yozai",
+   "section": "字体",
+   "summary": "SIL-1.1 & 简体+繁体 & 手写体 &",
+   "instsize": "",
+   "dlsize": "13 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-手书体(智勇手书体)",
+   "pkg": "fonts-cjk-cn-shoushuti",
+   "section": "字体",
+   "summary": "作者称免 & 简体中文 & 手写体 &",
+   "instsize": "",
+   "dlsize": "9.3 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-新叶念体",
+   "pkg": "fonts-cjk-cn-xinye-nianti",
+   "section": "字体",
+   "summary": "作者称免 & 简体中文 & 硬笔手写体 &",
+   "instsize": "",
+   "dlsize": "3.1 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-日系豆豆体",
+   "pkg": "fonts-cjk-jp-elmer",
+   "section": "字体",
+   "summary": "IPA & 日文汉字 & 卡通字体 & 繁体中文缺字较少；简体中文缺字较多。",
+   "instsize": "",
+   "dlsize": "3.4 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-明朝恐怖体",
+   "pkg": "fonts-cjk-jp-07reallyscaryinchotai",
+   "section": "字体",
+   "summary": "IPA & 日文汉字 & 变异体 & 繁体中文缺字较少；简体中文缺字较多。",
+   "instsize": "",
+   "dlsize": "6 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-更纱黑体",
+   "pkg": "fonts-sarasa-fixed-sc",
+   "section": "字体",
+   "summary": "SIL-1.1 & 简体+繁体 & 正文黑体 & 自带常规体、斜体",
+   "instsize": "",
+   "dlsize": "46 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-更纱黑体",
+   "pkg": "fonts-sarasa-term-sc-unhinted",
+   "section": "字体",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-更纱黑体",
+   "pkg": "fonts-sarasa-fixed-sc-unhinted",
+   "section": "字体",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-更纱黑体",
+   "pkg": "fonts-sarasa-ui-sc-unhinted",
+   "section": "字体",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-更纱黑体",
+   "pkg": "fonts-sarasa-mono-sc-unhinted",
+   "section": "字体",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-有字库龙藏体",
+   "pkg": "fonts-cjk-cn-longcang",
+   "section": "字体",
+   "summary": "SIL-1.1 & 简体中文 & 毛笔书法 &",
+   "instsize": "",
+   "dlsize": "3.4 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-杨任东竹石体",
+   "pkg": "fonts-cjk-cn-yrdzst",
+   "section": "字体",
+   "summary": "作者称免 & 简体中文 & 创意手写体 &",
+   "instsize": "",
+   "dlsize": "4.4 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-汉字拼音体",
+   "pkg": "fonts-cjk-zh-hanzi-pinyin",
+   "section": "字体",
+   "summary": "CC-BY-SA-4.0 & 简体+繁体 & 拼音体(黑体) & 不含英文字母、数字",
+   "instsize": "",
+   "dlsize": "3.1 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-江城斜体",
+   "pkg": "fonts-cjk-zh-jiangchengxieti",
+   "section": "字体",
+   "summary": "SIL-1.1 & 简体+繁体 & 斜体 & 含2款字体：江城斜宋体、江城斜黑体",
+   "instsize": "",
+   "dlsize": "28 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-江城月湖体",
+   "pkg": "fonts-cjk-zh-jiangchengyuehuti",
+   "section": "字体",
+   "summary": "SIL-1.1 & 简体+繁体 & 斜黑艺术体 &",
+   "instsize": "",
+   "dlsize": "18.2 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-江西拙楷",
+   "pkg": "fonts-cjk-cn-jiangxizhuokai",
+   "section": "字体",
+   "summary": "作者称免 & 简体中文 & 楷体 &",
+   "instsize": "",
+   "dlsize": "4.7 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-沐瑶轻松手写体、沐瑶软笔手写体",
+   "pkg": "fonts-cjk-cn-muyao-free",
+   "section": "字体",
+   "summary": "作者称免 & 简体中文 & 软笔手写体 & 含2款字体：沐瑶轻松手写体、沐瑶软笔手写体",
+   "instsize": "",
+   "dlsize": "4.6 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-清松手写体1/2/3",
+   "pkg": "fonts-cjk-zh-jasonhandwriting-max",
+   "section": "字体",
+   "summary": "SIL-1.1 & 简体+繁体 & 手写体 & 含3款字体：清松手写体1、清松手写体2、清松手写体3",
+   "instsize": "",
+   "dlsize": "28 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-清松手写体4",
+   "pkg": "fonts-cjk-tc-jasonhandwriting4",
+   "section": "字体",
+   "summary": "SIL-1.1 & 繁体 & 手写体 & 清松手写体系列第4款字体",
+   "instsize": "",
+   "dlsize": "2.4 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-演示佛系体",
+   "pkg": "fonts-cjk-zh-slidefu",
+   "section": "字体",
+   "summary": "作者称免 & 简体中文 & 毛笔书法 &",
+   "instsize": "",
+   "dlsize": "8.1 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-演示夏行楷",
+   "pkg": "fonts-cjk-cn-slidexiaxing",
+   "section": "字体",
+   "summary": "作者称免 & 简体中文 & 毛笔楷书 &",
+   "instsize": "",
+   "dlsize": "5.5 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-演示悠然小楷",
+   "pkg": "fonts-cjk-cn-slideyouran",
+   "section": "字体",
+   "summary": "作者称免 & 简体中文 & 毛笔楷书 &",
+   "instsize": "",
+   "dlsize": "6.6 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-演示春风楷",
+   "pkg": "fonts-cjk-cn-slidechunfeng",
+   "section": "字体",
+   "summary": "作者称免 & 简体中文 & 毛笔楷书 &",
+   "instsize": "",
+   "dlsize": "5.3 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-演示秋鸿楷",
+   "pkg": "fonts-cjk-cn-slideqiuhong",
+   "section": "字体",
+   "summary": "作者称免 & 简体中文 & 毛笔楷书 &",
+   "instsize": "",
+   "dlsize": "7.7 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-点点像素体 (方块/菱形/圆点)",
+   "pkg": "fonts-cjk-zh-dotted-songti",
+   "section": "字体",
+   "summary": "GPL-2 & 简体+繁体 & 点阵字体 & 含3种形状的字体",
+   "instsize": "",
+   "dlsize": "2.5 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-站酷 (ZCOOL) 系列 6+2款 简体中文/英文字体",
+   "pkg": "fonts-cjk-cn-zcool-free",
+   "section": "字体",
+   "summary": "作者称免 & 简体中文 & 创意体 & 含6款中文+2款英文：站酷庆科黄油体、站酷小薇LOGO体、 站酷文艺体、站酷酷黑体、 站酷快乐体、 站酷高端黑体； 站酷意大利体1 (英文斜体)、站酷意大利体2 (英文斜体)",
+   "instsize": "",
+   "dlsize": "12 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-素材集市 系列 2款简体中文字体",
+   "pkg": "fonts-cjk-cn-sucaijishi-free",
+   "section": "字体",
+   "summary": "作者称免 & 简体中文 & 手写体/创意体 & 含2款简体中文字体：素材集市康康体 (手写体)、素材集市酷方体 (标题黑体)。(注：2款各含字形2630-2637个，简体中文缺字较多",
+   "instsize": "",
+   "dlsize": "0.9 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-联盟起艺 卢帅正锐黑体",
+   "pkg": "fonts-cjk-cn-lianmengqiyilushuaizhengruiheiti",
+   "section": "字体",
+   "summary": "作者称免 & 简体中文 & 标题黑体 &",
+   "instsize": "",
+   "dlsize": "5.7 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-胡晓波 系列 3款免费字体",
+   "pkg": "fonts-cjk-cn-huxiaobo-free",
+   "section": "字体",
+   "summary": "作者称免 & 简体中文 & 创意体 & 胡晓波男神体、 胡晓波骚包体、胡晓波真帅体",
+   "instsize": "",
+   "dlsize": "6.4 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-萌神拼音体",
+   "pkg": "fonts-cjk-zh-mengshen",
+   "section": "字体",
+   "summary": "SIL-1.1 & 简体+繁体 & 拼音体(宋体) &",
+   "instsize": "",
+   "dlsize": "11 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-资源圆体",
+   "pkg": "fonts-resource-han-rounded-cn",
+   "section": "字体",
+   "summary": "SIL-1.1 & 简体+繁体 & 正文圆体 &",
+   "instsize": "",
+   "dlsize": "14.1 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-钟齐志莽行书",
+   "pkg": "fonts-cjk-cn-zhimangxing",
+   "section": "字体",
+   "summary": "SIL-1.1 & 简体中文 & 毛笔行书 &",
+   "instsize": "",
+   "dlsize": "2.6 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-钟齐流江毛草",
+   "pkg": "fonts-cjk-cn-liujianmaocao",
+   "section": "字体",
+   "summary": "SIL-1.1 & 简体中文 & 毛笔草书 &",
+   "instsize": "",
+   "dlsize": "2.6 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-阿朱泡泡体",
+   "pkg": "fonts-cjk-cn-azppt",
+   "section": "字体",
+   "summary": "作者称免 & 简体中文 & 软笔手写体 &",
+   "instsize": "",
+   "dlsize": "2.0 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-阿里巴巴普惠体 2",
+   "pkg": "fonts-alibabapuhuiti-2",
+   "section": "字体",
+   "summary": "免费商用",
+   "instsize": "260 MB",
+   "dlsize": "191 MB",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-阿里巴巴普惠体 3",
+   "pkg": "fonts-alibaba-puhuiti3-ttf",
+   "section": "字体",
+   "summary": "免费商用",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-霞鹜文楷",
+   "pkg": "fonts-cjk-zh-lxgw-wenkai",
+   "section": "字体",
+   "summary": "字体风格：铅笔手写正楷",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-霞鹜文楷大包",
+   "pkg": "fonts-lxgw-wenkai",
+   "section": "字体",
+   "summary": "字体风格：铅笔手写正楷，包含 9 个字体文件",
+   "instsize": "101 MB",
+   "dlsize": "53.6 MB",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-青柳隶书",
+   "pkg": "fonts-cjk-jp-aoyagireisyosimo2",
+   "section": "字体",
+   "summary": "作者称免 & 日文汉字 & 毛笔隶书 & 繁体中文支持较好； 简体中文缺字较多。",
+   "instsize": "",
+   "dlsize": "3.0 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-马善政毛笔楷书",
+   "pkg": "fonts-cjk-cn-mashanzheng",
+   "section": "字体",
+   "summary": "SIL-1.1 & 简体中文 & 毛笔楷书 &",
+   "instsize": "",
+   "dlsize": "3.7 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-鸿雷板书简体",
+   "pkg": "fonts-cjk-cn-honglei",
+   "section": "字体",
+   "summary": "作者称免 & 简体中文 & 毛笔楷体 &",
+   "instsize": "",
+   "dlsize": "4.6 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "字体-黄令东齐伋体、黄令东齐伋复刻体",
+   "pkg": "fonts-cjk-zh-qiji",
+   "section": "字体",
+   "summary": "SIL-1.1 & 简繁混用 & 古籍印刷体 & 含2款字体：黄令东齐伋 体、黄令东齐伋复刻体",
+   "instsize": "",
+   "dlsize": "45 M",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "小米 MIUI 13 系统字体 MiSans",
+   "pkg": "fonts-misans",
+   "section": "字体",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "微软核心字体",
+   "pkg": "ttf-mscorefonts-atzlinux",
+   "section": "字体",
+   "summary": "WPS 需要先安装该软件包",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "思源黑体 思源宋体 SC 版",
+   "pkg": "fonts-source-han-sc",
+   "section": "字体",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "朱雀仿宋",
+   "pkg": "fonts-cn-zhuque-fangsong",
+   "section": "字体",
+   "summary": "SIL 1.1 开放字体版权协议，免费商用",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "荣耀字体",
+   "pkg": "fonts-honor-sans-cn",
+   "section": "字体",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "铜豌豆中文字体",
+   "pkg": "fonts-zh-cn-misc-atzlinux",
+   "section": "字体",
+   "summary": "",
+   "instsize": "54.1 MB",
+   "dlsize": "25.5 MB",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "鸿蒙 Sans 英文字体",
+   "pkg": "fonts-harmonyos-sans",
+   "section": "字体",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "鸿蒙字体 SC 简体中文版",
+   "pkg": "fonts-harmonyos-sans-sc",
+   "section": "字体",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "LightDM 登录界面设置",
+   "pkg": "lightdm-gtk-greeter-settings",
+   "section": "操作系统",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "Linux 普通内核",
+   "pkg": "linux-image-amd64",
+   "section": "操作系统",
+   "summary": "<a href=\"https://www.atzlinux.com/skills-tech.htm#kernel-normal\" target=\"_blank\">Linux 普通内核</a>，安装 NVIDIA 闭源驱动需要",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "Linux 普通内核头文件",
+   "pkg": "linux-headers-amd64",
+   "section": "操作系统",
+   "summary": "安装<a href=\"https://www.atzlinux.com/skills-tech.htm#nvidia\" target=\"_blank\"> NVIDIA 闭源驱动</a>需要",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "U 盘格式化 镜像写入工具",
+   "pkg": "mintstick",
+   "section": "操作系统",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "ruri",
+   "pkg": "ruri",
+   "section": "操作系统",
+   "summary": "轻量 Linux 容器",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "swap 管理",
+   "pkg": "systemd-swap",
+   "section": "操作系统",
+   "summary": "",
+   "instsize": "16.4 kB",
+   "dlsize": "6,780 B",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "virtualbox 虚拟机",
+   "pkg": "virtualbox-7.0",
+   "section": "操作系统",
+   "summary": "需先安装 <b>普通内核头文件软件包 和 普通内核</b>，并用普通内核重启机器后使用。按需下载安装虚拟机增强扩展包：<a href=\"https://download.virtualbox.org/virtualbox/7.0.18/Oracle_VM_VirtualBox_Extension_Pack-7.0.18.vbox-extpack\" target=\"_blank\">Oracle_VM_VirtualBox_Extension_Pack</a>。内核升级后，需要手工运行 /sbin/vboxconfig 重新生成 virtualbox 新版本内核模块。",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "virtualbox 虚拟机 7.1",
+   "pkg": "virtualbox-7.1",
+   "section": "操作系统",
+   "summary": "需先安装 <b>普通内核头文件软件包 和 普通内核</b>，并用普通内核重启机器后使用。按需下载安装虚拟机增强扩展包：<a href=\"https://download.virtualbox.org/virtualbox/7.1.4/Oracle_VirtualBox_Extension_Pack-7.1.4.vbox-extpack\" target=\"_blank\">Oracle_VM_VirtualBox_Extension_Pack</a>。内核升级后，需要手工运行 /sbin/vboxconfig 重新生成 virtualbox 新版本内核模块。",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64"
+   ]
+  },
+  {
+   "name": "xwm",
+   "pkg": "xwm",
+   "section": "操作系统",
+   "summary": "由国人开发的一个极度精简的桌面环境，适合技术人员和资源消耗低的场景，在铜豌豆 Linux 安装后，可以在登录界面选择 xwm 进入",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "可选项配置工具",
+   "pkg": "galternatives",
+   "section": "操作系统",
+   "summary": "设置使用的默认程序",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64"
+   ]
+  },
+  {
+   "name": "文件查找",
+   "pkg": "fsearch-trunk",
+   "section": "操作系统",
+   "summary": "请先设置数据搜索目录",
+   "instsize": "380 kB",
+   "dlsize": "85.3 kB",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "树莓派系统镜像工具",
+   "pkg": "rpi-imager",
+   "section": "操作系统",
+   "summary": "除用于在 SD 卡上制作树莓派镜像外，也可以在 U 盘上制作包括 铜豌豆 iso 在内的操作系统启动盘",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "用户和组设置",
+   "pkg": "gnome-system-tools",
+   "section": "操作系统",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "《Debian 参考手册》",
+   "pkg": "debian-reference-zh-cn",
+   "section": "文档",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "《Debian 新维护者手册》",
+   "pkg": "maint-guide-zh-cn",
+   "section": "文档",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "《Debian 维护者指南》",
+   "pkg": "debmake-doc",
+   "section": "文档",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "Alacritty 终端",
+   "pkg": "alacritty",
+   "section": "未分类",
+   "summary": "使用 GPU 加速的命令行终端，<a href=\"https://wiki.archlinux.org/index.php/Alacritty\" target=\"_blank\">界面配置文档</a>",
+   "instsize": "42.2 MB",
+   "dlsize": "7,106 kB",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "Kali 软件源公钥",
+   "pkg": "kali-archive-keyring",
+   "section": "未分类",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "Qv2ray",
+   "pkg": "qv2ray",
+   "section": "未分类",
+   "summary": "v2ray Qt 界面配置",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "Web 应用",
+   "pkg": "webapp-manager",
+   "section": "未分类",
+   "summary": "创建网站快捷启动",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "cajviewer",
+   "pkg": "cajviewer",
+   "section": "未分类",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "fqterm BBS 客户端",
+   "pkg": "fqterm",
+   "section": "未分类",
+   "summary": "支持 ssh 登录",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "librest-0.7-0",
+   "pkg": "librest-0.7-0",
+   "section": "未分类",
+   "summary": "微博客户端需要安装此软件包",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "libtiff5",
+   "pkg": "libtiff5",
+   "section": "未分类",
+   "summary": "Debian 12 WPS  PDF 功能需要",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "qterm BBS 客户端",
+   "pkg": "qterm",
+   "section": "未分类",
+   "summary": "需安装 openssh-client-ssh1 才能够支持水木清华 BBS 的私钥登录",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "ssr",
+   "pkg": "electron-ssr",
+   "section": "未分类",
+   "summary": "需要手工安装 libsodium23 软件包；对 xfce 桌面环境支持比较好，gnome 下图标显示部分有问题",
+   "instsize": "131 MB",
+   "dlsize": "35.0 MB",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "tailscale",
+   "pkg": "tailscale",
+   "section": "未分类",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64"
+   ]
+  },
+  {
+   "name": "v2ray",
+   "pkg": "v2ray",
+   "section": "未分类",
+   "summary": "<a href=\"https://www.atzlinux.com/doc/v/v2ray/\" target=\"_blank\">文档镜像</a>",
+   "instsize": "33.6 MB",
+   "dlsize": "8,618 kB",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "v2rayL 图形配置客户端",
+   "pkg": "v2raylui",
+   "section": "未分类",
+   "summary": "",
+   "instsize": "67.5 MB",
+   "dlsize": "66.1 MB",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "zerotier",
+   "pkg": "zerotier-one",
+   "section": "未分类",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64"
+   ]
+  },
+  {
+   "name": "三层虚拟内网",
+   "pkg": "opengnb",
+   "section": "未分类",
+   "summary": "",
+   "instsize": "2,056 kB",
+   "dlsize": "1,371 kB",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "中望 CAD 2024",
+   "pkg": "zwcad2024",
+   "section": "未分类",
+   "summary": "免费试用 30 天",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "云日历",
+   "pkg": "mytime",
+   "section": "未分类",
+   "summary": "",
+   "instsize": "255 MB",
+   "dlsize": "55.0 MB",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "伪终端繁简体转换（命令行版本）",
+   "pkg": "yiyantang",
+   "section": "未分类",
+   "summary": "通过运行 yyt 命令使用，例如：yyt -fgb2312 -tutf8 ssh bbs.newsmth.com",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "农历(命令行版本)",
+   "pkg": "lunar",
+   "section": "未分类",
+   "summary": "农历阳历互相转换工具，通过运行 lunar 命令使用",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "农历(命令行版本)",
+   "pkg": "lunar-date",
+   "section": "未分类",
+   "summary": "通过运行 lunar-date 命令使用",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "华宇拼音输入法",
+   "pkg": "com.thunisoft.input",
+   "section": "未分类",
+   "summary": "原紫光输入法",
+   "instsize": "115 MB",
+   "dlsize": "34.0 MB",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "唐诗宋词（命令行版本）",
+   "pkg": "fortunes-zh",
+   "section": "未分类",
+   "summary": "通过运行 fortune-zh 命令使用",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "墨者 创作",
+   "pkg": "com.mozhes",
+   "section": "未分类",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "天气预报",
+   "pkg": "indicator-china-weather",
+   "section": "未分类",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "妙有放大镜",
+   "pkg": "myloupe",
+   "section": "未分类",
+   "summary": "部分桌面环境下，需要手工安装相关软件包才能够正确启动程序：apt install gambas3-gb-qt5 gambas3-gb-qt5-webkit gambas3-gb-form-stock gambas3-gb-inotify gambas3-gb-sdl2-audio gambas3-gb-dbus-trayicon gambas3-gb-qt5-x11",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "妙有日历",
+   "pkg": "mylunar",
+   "section": "未分类",
+   "summary": "部分桌面环境下，需要手工安装相关软件包才能够正确启动程序：apt install gambas3-gb-qt5 gambas3-gb-qt5-webkit gambas3-gb-form-stock gambas3-gb-inotify gambas3-gb-sdl2-audio gambas3-gb-dbus-trayicon gambas3-gb-qt5-x11",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "安卓控制器",
+   "pkg": "scrcpy",
+   "section": "未分类",
+   "summary": "该软件包需要添加 Debian 11 软件源后才能够安装。可以安装 debian-mirror-bullseye 软件包来添加 Debian 11 的软件源",
+   "instsize": "88.1 kB",
+   "dlsize": "29.2 kB",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "密码管理器",
+   "pkg": "bitwarden",
+   "section": "未分类",
+   "summary": "",
+   "instsize": "183 MB",
+   "dlsize": "48.0 MB",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "微博客户端",
+   "pkg": "weibird",
+   "section": "未分类",
+   "summary": "还需要安装下面的 librest-0.7-0",
+   "instsize": "356 kB",
+   "dlsize": "82.4 kB",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "思维导图",
+   "pkg": "xmind-vana",
+   "section": "未分类",
+   "summary": "",
+   "instsize": "276 MB",
+   "dlsize": "62.0 MB",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "搜狗拼音输入法",
+   "pkg": "sogoupinyin",
+   "section": "未分类",
+   "summary": "建议通过 铜豌豆一键安装 yjaz-atzlinux-v12-amd64 软件包来安装",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "文件保险库",
+   "pkg": "cryptomator",
+   "section": "未分类",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "极点五笔输入法",
+   "pkg": "freewb",
+   "section": "未分类",
+   "summary": "",
+   "instsize": "59.2 MB",
+   "dlsize": "40.1 MB",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "汉字编码转换工具（命令行版本）",
+   "pkg": "zh-autoconvert",
+   "section": "未分类",
+   "summary": "通过运行 autogb 命令使用",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "白板程序",
+   "pkg": "openboard",
+   "section": "未分类",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "2040 kB",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "百度网盘",
+   "pkg": "baidunetdisk",
+   "section": "未分类",
+   "summary": "",
+   "instsize": "314 MB",
+   "dlsize": "111 MB",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "百度输入法",
+   "pkg": "fcitx-baidupinyin",
+   "section": "未分类",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "繁简体转换工具（命令行版本）",
+   "pkg": "opencc",
+   "section": "未分类",
+   "summary": "通过运行 opencc 命令使用",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "记忆软件",
+   "pkg": "com.anki.spark",
+   "section": "未分类",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "Opera 浏览器",
+   "pkg": "opera-stable",
+   "section": "浏览器",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "chrome 浏览器",
+   "pkg": "google-chrome-stable",
+   "section": "浏览器",
+   "summary": "",
+   "instsize": "221 MB",
+   "dlsize": "62.2 MB",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "微软 edge 浏览器",
+   "pkg": "microsoft-edge-stable",
+   "section": "浏览器",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "风之影浏览器",
+   "pkg": "slimjet",
+   "section": "浏览器",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "steam 游戏平台",
+   "pkg": "steam-launcher",
+   "section": "游戏",
+   "summary": "<a href=\"https://www.atzlinux.com/yjaz-v11.htm#steam\" target=\"_blank\">steam 一键安装脚本及说明</a>",
+   "instsize": "2,932 kB",
+   "dlsize": "2,872 kB",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "中国象棋棋谱格式数据包",
+   "pkg": "xiangqi-mimetypes",
+   "section": "游戏",
+   "summary": "",
+   "instsize": "222 kB",
+   "dlsize": "175 kB",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "中国象棋（cnchess）",
+   "pkg": "cnchess",
+   "section": "游戏",
+   "summary": "",
+   "instsize": "50.8 MB",
+   "dlsize": "20.5 MB",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "中国象棋（xboard）",
+   "pkg": "xboard-xiangqi",
+   "section": "游戏",
+   "summary": "",
+   "instsize": "1,937 kB",
+   "dlsize": "575 kB",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "双人麻将",
+   "pkg": "mymahjong",
+   "section": "游戏",
+   "summary": "",
+   "instsize": "79.9 kB",
+   "dlsize": "63.3 kB",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "天书象棋（gmchess）",
+   "pkg": "gmchess",
+   "section": "游戏",
+   "summary": "",
+   "instsize": "1,893 kB",
+   "dlsize": "1,069 kB",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "红怪游戏",
+   "pkg": "carrion",
+   "section": "游戏",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "连连看游戏",
+   "pkg": "llk-linux",
+   "section": "游戏",
+   "summary": "",
+   "instsize": "3,452 kB",
+   "dlsize": "3,156 kB",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "麻将",
+   "pkg": "mah-jong",
+   "section": "游戏",
+   "summary": "普通的四人麻将玩法",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "CPU 频率配置管理工具",
+   "pkg": "cpupower-gui",
+   "section": "硬件",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "NVIDIA 显卡闭源驱动版本检测工具",
+   "pkg": "nvidia-detect",
+   "section": "硬件",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "NVIDIA 闭源驱动",
+   "pkg": "nvidia-settings",
+   "section": "硬件",
+   "summary": "请先安装上述<b>普通内核及头文件</b>后，再安装该软件包,请参阅：安装<a href=\"https://www.atzlinux.com/skills-tech.htm#nvidia\" target=\"_blank\"> NVIDIA 闭源驱动</a>",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "Nvidia nouveau 固件包",
+   "pkg": "firmware-nouveau-atzlinux",
+   "section": "硬件",
+   "summary": "旧 Nvidia 显卡 nouveau 开源驱动固件",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "Wi-Fi 热点",
+   "pkg": "linux-wifi-hotspot",
+   "section": "硬件",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "firmware-b43-atzlinux",
+   "pkg": "firmware-b43-atzlinux",
+   "section": "硬件",
+   "summary": "博通 b43 网卡固件驱动包",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "zenith 系统信息查看",
+   "pkg": "zenith",
+   "section": "硬件",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "优麒麟助手",
+   "pkg": "youker-assistant",
+   "section": "硬件",
+   "summary": "不支持 KDE 桌面",
+   "instsize": "25.2 MB",
+   "dlsize": "8,351 kB",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "屏幕分辨率",
+   "pkg": "arandr",
+   "section": "硬件",
+   "summary": "可以设置多个显示器不同屏幕的分辨率，是否扩展显示等",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "屏幕虚拟键盘",
+   "pkg": "onboard",
+   "section": "硬件",
+   "summary": "鼠标，触控屏幕等代替物理键盘输入",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "指纹登录",
+   "pkg": "libpam-fprintd",
+   "section": "硬件",
+   "summary": "<a href=\"https://www.atzlinux.com/skills.htm#fprint\" target=\"_blank\">指纹登录指引</a>",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "旧 NVIDIA 显卡闭源驱动",
+   "pkg": "nvidia-settings-legacy-390xx",
+   "section": "硬件",
+   "summary": "请先安装上述<b>普通内核及头文件</b>后，再安装该软件包,请参阅：安装<a href=\"https://www.atzlinux.com/skills-tech.htm#nvidia\" target=\"_blank\"> NVIDIA 闭源驱动</a>",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "派拓艺机器狗桌面应用程序",
+   "pkg": "petoi-opencat",
+   "section": "硬件",
+   "summary": "需搭配 派拓艺机器狗 硬件使用",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "硬件传感器检测",
+   "pkg": "psensor",
+   "section": "硬件",
+   "summary": "查看 CPU 温度，风扇转速等",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "硬件查看（命令行）",
+   "pkg": "hw-probe",
+   "section": "硬件",
+   "summary": "运行 hw-probe -all -upload 命令后，可以通过返回的网址，通过网页方式查看机器的硬件信息",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "系统信息",
+   "pkg": "hardinfo",
+   "section": "硬件",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "罗技鼠标配置软件",
+   "pkg": "solaar",
+   "section": "硬件",
+   "summary": "用该软件配置罗技鼠标各个按键功能，查看剩余电池量，调整鼠标移动速度等",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "鼠标游戏杆按键映射",
+   "pkg": "input-remapper-gtk",
+   "section": "硬件",
+   "summary": "把鼠标侧面键映射为主键，前进、后退键",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "鼠标滚轮设置",
+   "pkg": "mousewheel",
+   "section": "硬件",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "rstudio",
+   "pkg": "rstudio",
+   "section": "程序语言",
+   "summary": "还需要安装这两个软件包：apt install r-base r-base-dev",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "Markdown 格式编辑器",
+   "pkg": "typora",
+   "section": "编辑器",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "VS code 编辑器",
+   "pkg": "code",
+   "section": "编辑器",
+   "summary": "源代码为 MIT 版权协议，该软件包版权 <a href=\"https://code.visualstudio.com/License/\" target=\"_blank\">详情</a>",
+   "instsize": "243 MB",
+   "dlsize": "57.5 MB",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "Visual Studio Code",
+   "pkg": "codium",
+   "section": "编辑器",
+   "summary": "",
+   "instsize": "281 MB",
+   "dlsize": "67.7 MB",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "atom 编辑器",
+   "pkg": "atom",
+   "section": "编辑器",
+   "summary": "",
+   "instsize": "623 MB",
+   "dlsize": "112 MB",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "bluefish 网页制作",
+   "pkg": "bluefish",
+   "section": "编辑器",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "notepadqq 编辑器",
+   "pkg": "notepadqq",
+   "section": "编辑器",
+   "summary": "",
+   "instsize": "11.3 kB",
+   "dlsize": "1,250 B",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "pdf 编辑器",
+   "pkg": "master-pdf-editor-5",
+   "section": "编辑器",
+   "summary": "请在编辑前备份原文件;首次使用，需要在菜单依次选择 Tools -> Settings -> Language，再选择 简体中文 设置中文界面；部分发行版，需要运行 apt install libsane 安装软件包，程序才能够启动",
+   "instsize": "50.3 MB",
+   "dlsize": "26.3 MB",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "pdfsam",
+   "pkg": "pdfsam-basic",
+   "section": "编辑器",
+   "summary": "分割、合并、提取、旋转 PDF 文件",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64"
+   ]
+  },
+  {
+   "name": "sublime 编辑器",
+   "pkg": "sublime-text",
+   "section": "编辑器",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "FDM 下载",
+   "pkg": "freedownloadmanager",
+   "section": "网络下载",
+   "summary": "卸载该软件时，还需要手工 root 执行:rm /etc/apt/sources.list.d/freedownloadmanager.list;apt-key del 0x093B2149",
+   "instsize": "",
+   "dlsize": "28.2 MB",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "aria2",
+   "pkg": "aria2",
+   "section": "网络下载",
+   "summary": "网络并发下载命令行工具",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64"
+   ]
+  },
+  {
+   "name": "motrix 下载",
+   "pkg": "motrix",
+   "section": "网络下载",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "迅雷",
+   "pkg": "com.xunlei.download",
+   "section": "网络下载",
+   "summary": "",
+   "instsize": "177 MB",
+   "dlsize": "67.3 MB",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "bilibili B 站客户端",
+   "pkg": "io.github.msojocs.bilibili",
+   "section": "视频",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "downkyi B 站视频下载",
+   "pkg": "downkyi",
+   "section": "视频",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64"
+   ]
+  },
+  {
+   "name": "iptvnator",
+   "pkg": "iptvnator",
+   "section": "视频",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64"
+   ]
+  },
+  {
+   "name": "kodi 家庭影院",
+   "pkg": "kodi",
+   "section": "视频",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "zyfun(原名 zyplayer)",
+   "pkg": "zyfun",
+   "section": "视频",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64"
+   ]
+  },
+  {
+   "name": "优酷视频",
+   "pkg": "uos-youku-app",
+   "section": "视频",
+   "summary": "",
+   "instsize": "277 MB",
+   "dlsize": "79.3 MB",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "网络电视",
+   "pkg": "hypnotix",
+   "section": "视频",
+   "summary": "有 ipv6 网络的，还可以导入 ipv6 中国电视频道，请下载 <a href=\"https://www.atzlinux.com/confinfo/h/hypnotix/coffee-mate-ipv6-cn.m3u\">咖啡伴侣 ipv6</a> 电视列表",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "腾讯视频",
+   "pkg": "tenvideo-universal",
+   "section": "视频",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "我爱背单词",
+   "pkg": "reciteword",
+   "section": "词典",
+   "summary": "",
+   "instsize": "37.9 MB",
+   "dlsize": "20.3 MB",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "星际译王",
+   "pkg": "stardict-gtk",
+   "section": "词典",
+   "summary": "<a href=\"https://www.atzlinux.com/yjaz.htm#stardict\" target=\"_blank\">星际译王一键安装脚本</a> ，可以一次性安装好相关软件包",
+   "instsize": "82.9 kB",
+   "dlsize": "49.6 kB",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "星际译王单词真人发音大包",
+   "pkg": "stardict-otdrealpeopletts-atzlinux",
+   "section": "词典",
+   "summary": "商业软件",
+   "instsize": "3.1 GB",
+   "dlsize": "118 MB",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "星际译王声音包",
+   "pkg": "stardict-wyabdcrealpeopletts-atzlinux",
+   "section": "词典",
+   "summary": "商业软件",
+   "instsize": "208 MB",
+   "dlsize": "84.3 MB",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "星际译王词典数据包",
+   "pkg": "stardict-dic-data-atzlinux",
+   "section": "词典",
+   "summary": "商业软件",
+   "instsize": "65.3 MB",
+   "dlsize": "43.6 MB",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "网页版有道词典",
+   "pkg": "app.web.youdao.dict",
+   "section": "词典",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "ToDesk 远程控制软件",
+   "pkg": "todesk",
+   "section": "远程操作",
+   "summary": "个人免费，商业收费，默认会设置开机自动启动，建议自行取消。",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "anydesk 远程桌面",
+   "pkg": "anydesk",
+   "section": "远程操作",
+   "summary": "商业软件，个人非商业用途可免费使用;会启动后台监听端口",
+   "instsize": "12.2 MB",
+   "dlsize": "4,654 kB",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "ssh1 客户端",
+   "pkg": "openssh-client-ssh1",
+   "section": "远程操作",
+   "summary": "有 ssh-keygen1 命令生成 ssh1 版本私钥",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "teamviewer 远程桌面",
+   "pkg": "teamviewer",
+   "section": "远程操作",
+   "summary": "商业软件，个人非商业用途可免费使用;开机会自动启动后台 systemd 服务 teamviewerd 监听端口，不使用该软件时，可以用 systemctl disable teamviewerd 禁用",
+   "instsize": "73.2 MB",
+   "dlsize": "14.6 MB",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "向日葵远程桌面",
+   "pkg": "sunloginclient",
+   "section": "远程操作",
+   "summary": "商业软件，个人版免费；开机会自动启动后台 systemd 服务 runsunloginclient.service，不使用该软件时，可以用 systemctl disable runsunloginclient.service 禁用",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "计算机屏幕共享",
+   "pkg": "deskreen",
+   "section": "远程操作",
+   "summary": "把计算机屏幕在局域网内共享",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "鼠标键盘共享",
+   "pkg": "synergy",
+   "section": "远程操作",
+   "summary": "<a href=\"https://cloud.tencent.com/developer/article/1108127\" target=\"_blank\">键盘鼠标共享效率工具-Synergy</a>",
+   "instsize": "4,071 kB",
+   "dlsize": "851 kB",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "slack",
+   "pkg": "slack-desktop",
+   "section": "通信",
+   "summary": "目前只有英文界面",
+   "instsize": "148 MB",
+   "dlsize": "50.1 MB",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "信使",
+   "pkg": "iptux",
+   "section": "通信",
+   "summary": "局域网通信工具",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "微信",
+   "pkg": "wechat",
+   "section": "通信",
+   "summary": "如果之前有使用铜豌豆安装旧版本微信，请删除之前安装的旧版本微信后，才可以过安装这个新版本微信官方软件包。也可在命令行运行 apt purge electronic-wechat-icons-atzlinux com.tencent.wechat 删除旧版本微信",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "潮信即时通讯",
+   "pkg": "chaoxin",
+   "section": "通信",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "腾讯 QQ",
+   "pkg": "linuxqq",
+   "section": "通信",
+   "summary": "老机器如果遇到无法出现登录界面问题，请再安装 铜豌豆通用图形界面补丁包 atzlinux-update-patch-gui-common",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "additional-base-lib",
+   "pkg": "additional-base-lib",
+   "section": "邮件",
+   "summary": "网易邮箱大师需要安装该软件包",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "网易邮箱大师",
+   "pkg": "mailmaster",
+   "section": "邮件",
+   "summary": "还需要安装下面的 additional-base-lib 软件包",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "网页版网易邮箱",
+   "pkg": "app.web.163.mail",
+   "section": "邮件",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "雷鸟邮件客户端",
+   "pkg": "thunderbird",
+   "section": "邮件",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "雷鸟邮件客户端中文界面",
+   "pkg": "thunderbird-l10n-zh-cn",
+   "section": "邮件",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "electrum比特币客户端",
+   "pkg": "electrum",
+   "section": "金融",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "mixin桌面客户端",
+   "pkg": "mixin-desktop",
+   "section": "金融",
+   "summary": "需要用 app 扫描登录，<a href=\"https://mixin.one/messenger\" target=\"_blank\">https://mixin.one/messenger</a>",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "币安桌面客户端",
+   "pkg": "binance",
+   "section": "金融",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "KDE 中文应用桌面图标",
+   "pkg": "cnapp-desktop-icons-kde-atzlinux",
+   "section": "铜豌豆系统",
+   "summary": "",
+   "instsize": "91 kB",
+   "dlsize": "19 kB",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "atzlinux-deb-template",
+   "pkg": "atzlinux-deb-template",
+   "section": "铜豌豆系统",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "中文应用桌面图标",
+   "pkg": "cnapp-desktop-icons-atzlinux",
+   "section": "铜豌豆系统",
+   "summary": "",
+   "instsize": "49.2 kB",
+   "dlsize": "10.8 kB",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "崩坏 3 游戏壁纸",
+   "pkg": "honkai-impact3-background",
+   "section": "铜豌豆系统",
+   "summary": "限个人使用",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "铜豌豆 12 版本背景图",
+   "pkg": "backgrounds-atzlinux",
+   "section": "铜豌豆系统",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "铜豌豆 12 版本背景图 GNOME",
+   "pkg": "backgrounds-atzlinux-gnome",
+   "section": "铜豌豆系统",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64"
+   ]
+  },
+  {
+   "name": "铜豌豆 12 版本背景图 KDE",
+   "pkg": "backgrounds-atzlinux-kde",
+   "section": "铜豌豆系统",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64"
+   ]
+  },
+  {
+   "name": "铜豌豆 KDE 版 补丁包",
+   "pkg": "atzlinux-update-patch-kde",
+   "section": "铜豌豆系统",
+   "summary": "",
+   "instsize": "44 kB",
+   "dlsize": "8 kB",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "铜豌豆 Xfce 桌面配置 12 版本",
+   "pkg": "xfce-atzlinux-v12",
+   "section": "铜豌豆系统",
+   "summary": "Xfce 桌面背景图",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "铜豌豆 gnome 版 补丁包",
+   "pkg": "atzlinux-update-patch-gnome",
+   "section": "铜豌豆系统",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "铜豌豆 xfce 完整版 补丁包",
+   "pkg": "atzlinux-update-patch-xfce",
+   "section": "铜豌豆系统",
+   "summary": "",
+   "instsize": "9 kB",
+   "dlsize": "2 kB",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "铜豌豆 xfce 精简版 补丁包",
+   "pkg": "atzlinux-update-patch-xfce-mini",
+   "section": "铜豌豆系统",
+   "summary": "",
+   "instsize": "9 kB",
+   "dlsize": "2 kB",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "铜豌豆 三合一版 补丁包",
+   "pkg": "atzlinux-update-patch-xall",
+   "section": "铜豌豆系统",
+   "summary": "",
+   "instsize": "9 kB",
+   "dlsize": "2 kB",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "铜豌豆 纯文本版 补丁包",
+   "pkg": "atzlinux-update-patch-txt-tech",
+   "section": "铜豌豆系统",
+   "summary": "",
+   "instsize": "9 kB",
+   "dlsize": "2 kB",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "铜豌豆一键安装",
+   "pkg": "yjaz-atzlinux-v12-amd64",
+   "section": "铜豌豆系统",
+   "summary": "一次性安装铜豌豆 Linux 整理的常用中文软件包，和执行 铜豌豆 Linux 一键安装 脚本功能相当",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "铜豌豆工具包",
+   "pkg": "tools-atzlinux",
+   "section": "铜豌豆系统",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "铜豌豆应用商店 12 版",
+   "pkg": "atzlinux-store-v12",
+   "section": "铜豌豆系统",
+   "summary": "安装铜豌豆软件的安装程序",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "铜豌豆应用程序图标",
+   "pkg": "atzlinux-icons-misc",
+   "section": "铜豌豆系统",
+   "summary": "",
+   "instsize": "158 kB",
+   "dlsize": "23.9 kB",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "铜豌豆开发工具包",
+   "pkg": "tools-atzlinux-dev",
+   "section": "铜豌豆系统",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "铜豌豆开发环境配置包",
+   "pkg": "tools-atzlinux-dev-conf",
+   "section": "铜豌豆系统",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "铜豌豆桌面基础包",
+   "pkg": "desktop-base-atzlinux",
+   "section": "铜豌豆系统",
+   "summary": "启动登录背景图",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "铜豌豆网络小脚本（命令行）",
+   "pkg": "netscripts-atzlinux",
+   "section": "铜豌豆系统",
+   "summary": "有lip wip gw gwip dns iftopg iftopb 等命令",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "铜豌豆补丁基础包",
+   "pkg": "atzlinux-update-patch",
+   "section": "铜豌豆系统",
+   "summary": "注意： 非铜豌豆 Linux 的操作系统，请不要安装这个软件包及其它铜豌豆系统补丁包，否则会把操作系统名称改为铜豌豆。如果不慎安装，可以将铜豌豆系统的软件包卸载彻底删除。",
+   "instsize": "29.7 kB",
+   "dlsize": "3,476 B",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "铜豌豆软件源 12 版",
+   "pkg": "atzlinux-v12-archive-keyring",
+   "section": "铜豌豆系统",
+   "summary": "必须安装这个软件包后，才能够使用铜豌豆软件源",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "铜豌豆输入法调整包",
+   "pkg": "fcitx-inputmethod-atzlinux",
+   "section": "铜豌豆系统",
+   "summary": "将搜狗输入法设置为默认输入法",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "铜豌豆通用图形界面补丁包",
+   "pkg": "atzlinux-update-patch-gui-common",
+   "section": "铜豌豆系统",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "zyplayer",
+   "pkg": "zyplayer",
+   "section": "需删除旧软件",
+   "summary": "该软件新版本改名，使用新的名字 zyfun，请安装新软件包，并卸载该软件包",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "请删除过时微信图标菜单",
+   "pkg": "electronic-wechat-icons-atzlinux",
+   "section": "需删除旧软件",
+   "summary": "请务必先删除此软件包，安装状态显示为 未安装后，才可以安装 新版本 官方 微信",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "请删除过时旧版本微信",
+   "pkg": "com.tencent.wechat",
+   "section": "需删除旧软件",
+   "summary": "请务必先删除此软件包，安装状态显示为 未安装后，才可以安装 新版本 官方 微信",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "请删除过时网页版微信",
+   "pkg": "electronic-wechat",
+   "section": "需删除旧软件",
+   "summary": "需要微信账号能够登录<a href=\"https://web.wechat.com/\" target=\"_blank\">网页版微信</a>",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "SPlayer",
+   "pkg": "splayer",
+   "section": "音乐",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64"
+   ]
+  },
+  {
+   "name": "YesPlayMusic",
+   "pkg": "yesplaymusic",
+   "section": "音乐",
+   "summary": "一个第三方的网易音乐播放器",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "deadbeef 音乐播放器",
+   "pkg": "deadbeef-static",
+   "section": "音乐",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "listen1 音乐播放器",
+   "pkg": "listen1",
+   "section": "音乐",
+   "summary": "可以搜索和播放来自多个主流音乐网站的歌曲",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "qmmp 音乐播放器",
+   "pkg": "qmmp",
+   "section": "音乐",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "洛雪音乐",
+   "pkg": "lx-music-desktop",
+   "section": "音乐",
+   "summary": "免费的音乐查找播放器，需要下载导入<a href=\"https://hncsdxwq.atzlinux.com:1880/atzlinux/download/l/lx-music-desktop/sixyin-music-source-v1.2.0-encrypt.js.gz\" target=\"_blank\">六音自定义音源</a>",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64"
+   ]
+  },
+  {
+   "name": "网易云音乐 gtk 版本",
+   "pkg": "netease-cloud-music-gtk",
+   "section": "音乐",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "网页版网易云音乐",
+   "pkg": "app.web.163.music",
+   "section": "音乐",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "arm64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "网页版酷狗音乐",
+   "pkg": "app.web.kugou",
+   "section": "音乐",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64",
+    "riscv64"
+   ]
+  },
+  {
+   "name": "腾讯音乐",
+   "pkg": "qqmusic",
+   "section": "音乐",
+   "summary": "",
+   "instsize": "",
+   "dlsize": "",
+   "archs": [
+    "amd64"
+   ]
+  }
+ ]
+}

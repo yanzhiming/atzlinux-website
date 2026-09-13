@@ -1,0 +1,961 @@
+/**
+ * 全局样式：品牌主题、导航、页脚、Markdown 正文排版。
+ * 组件级样式各自写在 .vue 的 <style scoped> 中，这里只放跨页面复用的部分。
+ */
+
+/* ============ 品牌色 ============
+   取自铜豌豆 logo：ATZ 由橙红 / 黄绿 / 蓝三色构成，
+   主色取其中的橙红作为 Bootstrap primary，导航与页脚使用近黑底色。 */
+:root {
+  --atz-brand: #c0392b;
+  --atz-brand-dark: #96281b;
+  --atz-brand-light: #e05a4a;
+  --atz-green: #6ab04c;
+  --nav-h: 68px;
+
+  --bs-primary: #c0392b;
+  --bs-primary-rgb: 192, 57, 43;
+  --bs-link-color: #b03024;
+  --bs-link-color-rgb: 176, 48, 36;
+  --bs-link-hover-color: #8c2318;
+  --bs-link-hover-color-rgb: 140, 35, 24;
+  --bs-body-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans CJK SC',
+    'Source Han Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Micro Hei',
+    Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+[data-bs-theme='light'] {
+  --bs-body-bg: #f5f6f8;
+  --bs-body-color: #212529;
+  --bs-secondary-bg: #eceef2;
+  --bs-tertiary-bg: #f0f2f5;
+  --atz-surface: #ffffff;
+  --atz-surface-border: rgba(0, 0, 0, 0.08);
+  --atz-code-inline-bg: rgba(192, 57, 43, 0.08);
+  --atz-code-inline-color: #8f2216;
+  --atz-code-inline-border: rgba(192, 57, 43, 0.22);
+  --atz-code-block-bg: #1b1f27;
+  --atz-code-block-fg: #e6edf3;
+  --atz-code-block-label-bg: rgba(255, 255, 255, 0.08);
+  --atz-code-block-label-fg: #b9c2cf;
+  --atz-navbar-bg: #1b1d22;
+
+  /* 首页 banner：浅色，品牌色只做淡淡的晕染 */
+  --atz-hero-bg: linear-gradient(135deg, #ffffff 0%, #fdf3f1 52%, #f6f7f9 100%);
+  --atz-hero-fg: #1f2328;
+  --atz-hero-sub: rgba(31, 35, 40, 0.72);
+  --atz-hero-divider: rgba(0, 0, 0, 0.08);
+  --atz-hero-border: rgba(0, 0, 0, 0.08);
+  --atz-hero-glow: rgba(192, 57, 43, 0.16);
+  --atz-hero-badge-bg: rgba(192, 57, 43, 0.08);
+  --atz-hero-badge-border: rgba(192, 57, 43, 0.22);
+  --atz-hero-badge-fg: #96281b;
+  --atz-hero-btn-fg: #96281b;
+  --atz-hero-btn-border: rgba(192, 57, 43, 0.38);
+  --atz-hero-btn-hover-bg: #c0392b;
+  --atz-hero-btn-hover-fg: #ffffff;
+  --atz-hero-panel-bg: rgba(255, 255, 255, 0.9);
+  --atz-hero-panel-border: rgba(0, 0, 0, 0.08);
+  --atz-hero-panel-fg: rgba(31, 35, 40, 0.75);
+  --atz-hero-panel-shadow: 0 0.5rem 1.5rem rgba(31, 35, 40, 0.07);
+}
+
+[data-bs-theme='dark'] {
+  --bs-body-bg: #16181d;
+  --bs-body-color: #dfe3e8;
+  --bs-secondary-bg: #1d2027;
+  --bs-tertiary-bg: #22262e;
+  --bs-emphasis-color: #f4f6f8;
+  --atz-surface: #1c1f26;
+  --atz-surface-border: rgba(255, 255, 255, 0.09);
+  --atz-code-inline-bg: rgba(239, 139, 127, 0.14);
+  --atz-code-inline-color: #ffb3a7;
+  --atz-code-inline-border: rgba(239, 139, 127, 0.34);
+  --atz-code-block-bg: #10131a;
+  --atz-code-block-fg: #e6edf3;
+  --atz-code-block-label-bg: rgba(255, 255, 255, 0.07);
+  --atz-code-block-label-fg: #aab4c0;
+  --atz-navbar-bg: #111318;
+  --bs-link-color: #ef8b7f;
+  --bs-link-color-rgb: 239, 139, 127;
+  --bs-link-hover-color: #f5b3aa;
+  --bs-link-hover-color-rgb: 245, 179, 170;
+
+  /* 深色模式下的 banner 维持深色，避免整页突然一块亮色 */
+  --atz-hero-bg: linear-gradient(135deg, #23262d 0%, #16181d 55%, #2a1a18 100%);
+  --atz-hero-fg: #ffffff;
+  --atz-hero-sub: rgba(255, 255, 255, 0.78);
+  --atz-hero-divider: rgba(255, 255, 255, 0.14);
+  --atz-hero-border: rgba(255, 255, 255, 0.06);
+  --atz-hero-glow: rgba(192, 57, 43, 0.45);
+  --atz-hero-badge-bg: rgba(255, 255, 255, 0.1);
+  --atz-hero-badge-border: rgba(255, 255, 255, 0.16);
+  --atz-hero-badge-fg: rgba(255, 255, 255, 0.9);
+  --atz-hero-btn-fg: #ffffff;
+  --atz-hero-btn-border: rgba(255, 255, 255, 0.6);
+  --atz-hero-btn-hover-bg: #ffffff;
+  --atz-hero-btn-hover-fg: #16181d;
+  --atz-hero-panel-bg: rgba(255, 255, 255, 0.06);
+  --atz-hero-panel-border: rgba(255, 255, 255, 0.14);
+  --atz-hero-panel-fg: rgba(255, 255, 255, 0.8);
+  --atz-hero-panel-shadow: none;
+}
+
+/* 满宽 Hero 的负边距可能引入横向滚动 */
+html {
+  overflow-x: clip;
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background-color: var(--bs-body-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 固定导航栏占位：--nav-h 由 App.vue 按导航栏实际高度写入 */
+#app-wrapper {
+  position: relative;
+  padding-top: var(--nav-h, 68px);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+#app-wrapper > main {
+  flex: 1 0 auto;
+}
+
+/* ============ 卡片与页面层次 ============ */
+.card {
+  background-color: var(--atz-surface);
+  border: 1px solid var(--atz-surface-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+.card-header {
+  background-color: transparent;
+  border-bottom: 1px solid var(--atz-surface-border);
+  font-weight: 600;
+  border-radius: 0.75rem 0.75rem 0 0 !important;
+}
+a.card,
+.card-hover {
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+a.card:hover,
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.1);
+  border-color: rgba(var(--bs-primary-rgb), 0.4);
+}
+
+/* ============ Hero（首页 banner）============
+   全宽、紧贴固定导航栏（导航栏占位由 #app-wrapper 的 padding-top 提供）。
+   文字宽度交给内部 .container 控制，这里只做背景与纵向留白。
+   配色全部走 --atz-hero-* 变量：浅色主题是浅色 banner，深色主题仍是深色。 */
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--atz-hero-bg);
+  color: var(--atz-hero-fg);
+  border-bottom: 1px solid var(--atz-hero-border);
+  border-radius: 0;
+  padding: 2.75rem 0 3rem;
+  margin: 0;
+}
+@media (min-width: 768px) {
+  .hero {
+    padding: 3.75rem 0 4rem;
+  }
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  right: -80px;
+  top: -80px;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--atz-hero-glow), transparent 68%);
+  pointer-events: none;
+}
+.hero-logo {
+  width: 92px;
+  height: 92px;
+  object-fit: contain;
+  border-radius: 1rem;
+  background: #fff;
+  border: 1px solid var(--atz-surface-border);
+  padding: 8px;
+}
+.hero-title {
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.hero-sub {
+  color: var(--atz-hero-sub);
+  font-size: 1.075rem;
+  line-height: 1.85;
+}
+.hero .btn-primary {
+  --bs-btn-bg: var(--atz-brand);
+  --bs-btn-border-color: var(--atz-brand);
+  --bs-btn-hover-bg: var(--atz-brand-dark);
+  --bs-btn-hover-border-color: var(--atz-brand-dark);
+  --bs-btn-active-bg: var(--atz-brand-dark);
+  --bs-btn-active-border-color: var(--atz-brand-dark);
+}
+/* 次要按钮在浅色/深色 banner 上都要看得见，统一由变量驱动 */
+.hero .btn-outline-light {
+  --bs-btn-color: var(--atz-hero-btn-fg);
+  --bs-btn-border-color: var(--atz-hero-btn-border);
+  --bs-btn-hover-bg: var(--atz-hero-btn-hover-bg);
+  --bs-btn-hover-border-color: var(--atz-hero-btn-hover-bg);
+  --bs-btn-hover-color: var(--atz-hero-btn-hover-fg);
+  --bs-btn-active-bg: var(--atz-hero-btn-hover-bg);
+  --bs-btn-active-border-color: var(--atz-hero-btn-hover-bg);
+  --bs-btn-active-color: var(--atz-hero-btn-hover-fg);
+}
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--atz-hero-badge-bg);
+  border: 1px solid var(--atz-hero-badge-border);
+  border-radius: 999px;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.83rem;
+  color: var(--atz-hero-badge-fg);
+}
+
+/* ============ 页面标题区（图标 + 标题 + 描述） ============ */
+.page-head {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 0.35rem;
+}
+.page-icon {
+  font-size: 1.75rem;
+  line-height: 1;
+  color: var(--bs-primary);
+  flex: none;
+}
+.page-title {
+  font-size: 1.65rem;
+  font-weight: 700;
+  margin: 0;
+  line-height: 1.3;
+}
+.page-desc {
+  color: var(--bs-secondary-color);
+  margin-bottom: 1.5rem;
+  line-height: 1.8;
+}
+@media (max-width: 575.98px) {
+  .page-icon {
+    font-size: 1.45rem;
+  }
+  .page-title {
+    font-size: 1.35rem;
+  }
+}
+
+/* ============ Markdown 正文排版 ============ */
+.markdown-body {
+  line-height: 1.85;
+  word-wrap: break-word;
+  font-size: 1rem;
+}
+.markdown-body > *:first-child {
+  margin-top: 0;
+}
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4,
+.markdown-body h5 {
+  font-weight: 700;
+  margin-top: 1.9em;
+  margin-bottom: 0.7em;
+  scroll-margin-top: calc(var(--nav-h) + 16px);
+}
+.markdown-body h1 {
+  font-size: 1.7rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--atz-surface-border);
+}
+.markdown-body h2 {
+  font-size: 1.4rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--atz-surface-border);
+}
+.markdown-body h3 {
+  font-size: 1.2rem;
+}
+.markdown-body h4 {
+  font-size: 1.075rem;
+}
+.markdown-body p,
+.markdown-body ul,
+.markdown-body ol,
+.markdown-body table,
+.markdown-body pre,
+.markdown-body blockquote {
+  margin-bottom: 1rem;
+}
+.markdown-body ul,
+.markdown-body ol {
+  padding-left: 1.6rem;
+}
+.markdown-body li {
+  margin-bottom: 0.35rem;
+}
+.markdown-body li > ul,
+.markdown-body li > ol {
+  margin-top: 0.35rem;
+}
+.markdown-body img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+  border: 1px solid var(--atz-surface-border);
+  margin: 0.5rem 0;
+}
+.markdown-body a {
+  text-decoration: none;
+  border-bottom: 1px solid rgba(var(--bs-link-color-rgb), 0.35);
+}
+.markdown-body a:hover {
+  border-bottom-color: currentColor;
+}
+.markdown-body hr {
+  margin: 2rem 0;
+  border-color: var(--atz-surface-border);
+  opacity: 1;
+}
+.markdown-body blockquote {
+  border-left: 3px solid var(--bs-primary);
+  padding: 0.35rem 0 0.35rem 1rem;
+  color: var(--bs-secondary-color);
+  background: var(--bs-tertiary-bg);
+  border-radius: 0 0.4rem 0.4rem 0;
+}
+/* 行内代码（命令名、包名、路径）：用品牌色 + 浅底 + 描边，从正文里跳出来 */
+.markdown-body code {
+  background: var(--atz-code-inline-bg);
+  color: var(--atz-code-inline-color);
+  border: 1px solid var(--atz-code-inline-border);
+  padding: 0.12em 0.42em;
+  border-radius: 0.35rem;
+  font-size: 0.875em;
+  font-weight: 500;
+  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+}
+/* 代码块整体的容器：左侧品牌色粗边 + 更明显的描边，命令区一眼可辨 */
+.markdown-body pre {
+  position: relative;
+  background: var(--atz-code-block-bg);
+  /* 裸 <pre>（正文里手写的 HTML 代码块）没有 <code> 子节点，颜色必须在这里给 */
+  color: var(--atz-code-block-fg);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 4px solid var(--bs-primary);
+  border-radius: 0.65rem;
+  padding: 1.1rem 1.2rem;
+  overflow-x: auto;
+  line-height: 1.7;
+  box-shadow: 0 0.25rem 0.9rem rgba(0, 0, 0, 0.16);
+}
+.markdown-body pre code {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 400;
+  white-space: pre;
+  color: var(--atz-code-block-fg);
+}
+/* 代码块外层：给右上角工具条提供定位参照。
+   工具条是滚动容器 <pre> 的兄弟节点，所以代码横向滚动时它不会跟着位移（移动端关键） */
+.markdown-body .code-block {
+  position: relative;
+  margin-bottom: 1rem;
+}
+.markdown-body .code-block pre {
+  margin-bottom: 0;
+  padding-top: 2.4rem; /* 给悬浮工具条预留高度，长首行不会钻到标签底下 */
+}
+/* 右上角悬浮工具条：语言标签 + 复制按钮 */
+.markdown-body .code-toolbar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  align-items: stretch;
+  max-width: 100%;
+  overflow: hidden;
+  background: var(--atz-code-block-label-bg);
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0 0.6rem 0 0.6rem;
+}
+/* 有语言标记时显示语言名，便于区分 bash / ini / text */
+.markdown-body .code-lang {
+  align-self: center;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--atz-code-block-label-fg);
+}
+.markdown-body .code-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.2rem;
+  min-height: 1.9rem;
+  padding: 0.15rem 0.5rem;
+  border: 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  background: transparent;
+  color: var(--atz-code-block-label-fg);
+  font-size: 0.8rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.markdown-body .code-toolbar > .code-copy:first-child {
+  border-left: 0;
+}
+.markdown-body .code-copy:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+.markdown-body .code-copy:focus-visible {
+  outline: 2px solid var(--bs-primary);
+  outline-offset: -2px;
+}
+.markdown-body .code-copy.is-copied {
+  color: #34d399;
+  background: rgba(52, 211, 153, 0.18);
+}
+.markdown-body .code-copy.is-copied:hover {
+  color: #34d399;
+  background: rgba(52, 211, 153, 0.26);
+}
+.markdown-body .code-copy.is-failed {
+  color: #f87171;
+  background: rgba(248, 113, 113, 0.16);
+}
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  display: block;
+  overflow-x: auto;
+  font-size: 0.925rem;
+}
+.markdown-body table th,
+.markdown-body table td {
+  border: 1px solid var(--atz-surface-border);
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+.markdown-body table th {
+  background: var(--bs-tertiary-bg);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.markdown-body table tr:nth-child(even) td {
+  background: rgba(var(--bs-primary-rgb), 0.02);
+}
+
+/* 标题锚点：hover 才显示，避免正文里出现一排 # 号 */
+.header-anchor {
+  margin-left: 0.4rem;
+  font-size: 0.68em;
+  opacity: 0;
+  border-bottom: none !important;
+  color: var(--bs-secondary-color);
+  transition: opacity 0.15s ease;
+}
+.markdown-body h1:hover .header-anchor,
+.markdown-body h2:hover .header-anchor,
+.markdown-body h3:hover .header-anchor,
+.markdown-body h4:hover .header-anchor {
+  opacity: 0.65;
+}
+
+/* 提示块 */
+.callout {
+  border-radius: 0.6rem;
+  padding: 0.85rem 1rem;
+  margin: 1.25rem 0;
+  border: 1px solid;
+}
+.callout-title {
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.callout-body > *:last-child {
+  margin-bottom: 0;
+}
+.callout-tip {
+  background: rgba(45, 108, 223, 0.08);
+  border-color: rgba(45, 108, 223, 0.3);
+}
+.callout-tip .callout-title {
+  color: #2d6cdf;
+}
+.callout-note {
+  background: var(--bs-tertiary-bg);
+  border-color: var(--atz-surface-border);
+}
+.callout-warning {
+  background: rgba(230, 162, 60, 0.1);
+  border-color: rgba(230, 162, 60, 0.35);
+}
+.callout-warning .callout-title {
+  color: #b8791f;
+}
+.callout-danger {
+  background: rgba(192, 57, 43, 0.08);
+  border-color: rgba(192, 57, 43, 0.35);
+}
+.callout-danger .callout-title {
+  color: var(--atz-brand);
+}
+
+/* ============ 代码高亮（highlight.js） ============
+   代码块统一使用深色底（见上方 .markdown-body pre），
+   因此语法配色固定为亮色一套，不再随站点明暗主题切换。 */
+.hljs-comment,
+.hljs-quote {
+  color: #6a737d;
+  font-style: italic;
+}
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal,
+.hljs-section,
+.hljs-doctag,
+.hljs-name,
+.hljs-strong {
+  color: #d73a49;
+}
+.hljs-string,
+.hljs-regexp,
+.hljs-addition,
+.hljs-attribute,
+.hljs-meta .hljs-string {
+  color: #22863a;
+}
+.hljs-number,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-type,
+.hljs-selector-class,
+.hljs-selector-attr,
+.hljs-selector-pseudo {
+  color: #005cc5;
+}
+.hljs-title,
+.hljs-title.class_,
+.hljs-title.function_ {
+  color: #6f42c1;
+}
+.hljs-built_in,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-link {
+  color: #e36209;
+}
+.hljs-comment,
+.hljs-quote {
+  color: #8b949e;
+}
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal,
+.hljs-section,
+.hljs-doctag,
+.hljs-name {
+  color: #ff7b72;
+}
+.hljs-string,
+.hljs-regexp,
+.hljs-addition,
+.hljs-attribute {
+  color: #a5d6ff;
+}
+.hljs-number,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-type,
+.hljs-selector-class {
+  color: #79c0ff;
+}
+.hljs-title,
+.hljs-title.class_,
+.hljs-title.function_ {
+  color: #d2a8ff;
+}
+.hljs-built_in,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-link {
+  color: #ffa657;
+}
+
+/* ============ 通用小工具类 ============ */
+
+/* 联系方式页「扫码加入」：三列，第一行放二维码、第二行放说明。
+   两张竖版二维码与一张横版钉钉码比例差异大，用固定三列 + 各自定尺寸来对齐。 */
+.markdown-body table.jz-contact-outer {
+  table-layout: fixed;
+  width: 100%;
+  border: none;
+}
+.markdown-body table.jz-contact-outer > tbody > tr > td {
+  width: 33.333%;
+  text-align: center;
+  vertical-align: top;
+  border: none;
+  padding: 0.5rem 0.6rem;
+  font-size: 0.82rem;
+  line-height: 1.7;
+}
+/* 二维码行：两张竖版按高度统一，横版的钉钉按宽度撑满 */
+.markdown-body table.jz-contact-outer img.jz-qr {
+  display: block;
+  margin: 0 auto;
+  border: 1px solid var(--atz-surface-border);
+  border-radius: 0.5rem;
+  background: #fff;
+  padding: 5px;
+  object-fit: contain;
+  width: auto;
+  max-width: 100%;
+  height: 210px;
+}
+/* 钉钉是横版整页截图（含标题与说明），二维码本体只占中间，
+   因此给更大的宽度，缩小后二维码仍能扫出来 */
+.markdown-body table.jz-contact-outer img.jz-qr[alt='钉钉群二维码'] {
+  width: 100%;
+  height: auto;
+  max-width: 340px;
+}
+/* 说明行与图片之间留出间距 */
+.markdown-body table.jz-contact-outer > tbody > tr:last-child > td {
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--atz-surface-border);
+}
+.markdown-body table.jz-contact-outer code {
+  font-size: 0.78rem;
+}
+@media (max-width: 575.98px) {
+  .markdown-body table.jz-contact-outer img.jz-qr {
+    height: 150px;
+  }
+}
+
+/* 「各群说明」里的龙芯 logo：小幅展示，避免抢占正文注意力 */
+.markdown-body img[alt='龙芯中科'] {
+  height: 48px;
+  width: auto;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  margin: 0.35rem 0 0;
+  background: transparent;
+}
+
+/* ---- 捐赠光荣榜表格：日期列定宽，内容列吸附换行，条目之间一眼可辨 ---- */
+.markdown-body table.jz-glory {
+  width: 100%;
+  display: table;
+  font-size: 0.9rem;
+}
+.markdown-body table.jz-glory th {
+  white-space: nowrap;
+  background: var(--bs-tertiary-bg);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--bs-secondary-color);
+}
+.markdown-body table.jz-glory td {
+  vertical-align: top;
+  line-height: 1.75;
+  padding: 0.6rem 0.85rem;
+}
+/* 日期列：固定宽度 + 等宽数字，方便纵向扫读 */
+.markdown-body table.jz-glory td.jz-date {
+  width: 7.5rem;
+  white-space: nowrap;
+  color: var(--bs-secondary-color);
+  font-variant-numeric: tabular-nums;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+}
+/* 捐赠者名称是扫读重点，稍微加强 */
+.markdown-body table.jz-glory td strong {
+  color: var(--bs-body-color);
+  font-weight: 600;
+}
+/* 一次活动下挂多个捐赠人时，用紧凑列表呈现 */
+.markdown-body table.jz-glory td ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+}
+.markdown-body table.jz-glory td ul li {
+  margin-bottom: 0.2rem;
+  line-height: 1.7;
+}
+/* 年份/事件分隔行 */
+.markdown-body table.jz-glory tr.jz-year td {
+  background: rgba(var(--bs-primary-rgb), 0.07);
+  font-weight: 700;
+  color: var(--bs-primary);
+  font-size: 0.95rem;
+}
+
+/* ---- 正文里的图片表格：统一图片尺寸，避免大小不一看上去凌乱 ---- */
+.markdown-body table.jz-pay,
+.markdown-body table.jz-receipts,
+.markdown-body table.jz-spec {
+  display: table;
+  width: 100%;
+}
+.markdown-body table.jz-pay td,
+.markdown-body table.jz-receipts td {
+  text-align: center;
+  vertical-align: top;
+  border: none;
+  padding: 0.75rem 0.5rem;
+}
+.markdown-body table.jz-pay {
+  border: 1px solid var(--atz-surface-border);
+  border-radius: 0.7rem;
+  background: var(--atz-surface);
+  overflow: hidden;
+}
+/* 收款码：两列等宽，图片统一 190px 见方 */
+.markdown-body table.jz-pay td {
+  width: 50%;
+  font-size: 0.85rem;
+  line-height: 1.7;
+  color: var(--bs-secondary-color);
+}
+.markdown-body table.jz-pay td + td {
+  border-left: 1px solid var(--atz-surface-border);
+}
+.markdown-body img.jz-qr {
+  width: 190px;
+  height: 190px;
+  object-fit: contain;
+  border: 1px solid var(--atz-surface-border);
+  border-radius: 0.5rem;
+  background: #fff;
+  padding: 6px;
+  margin: 0 auto 0.6rem;
+  display: block;
+}
+/* 众筹凭证截图：四列等宽，高度统一 220px，宽度自适应不变形 */
+.markdown-body table.jz-receipts {
+  border: none;
+}
+.markdown-body table.jz-receipts td {
+  width: 25%;
+}
+.markdown-body img.jz-receipt {
+  height: 220px;
+  width: 100%;
+  object-fit: contain;
+  border: 1px solid var(--atz-surface-border);
+  border-radius: 0.5rem;
+  background: #fff;
+  margin: 0;
+}
+/* 硬件配置表：紧凑的两列表格 */
+.markdown-body table.jz-spec {
+  width: auto;
+  min-width: min(100%, 30rem);
+}
+.markdown-body table.jz-spec td:first-child {
+  white-space: nowrap;
+  color: var(--bs-secondary-color);
+  background: var(--bs-tertiary-bg);
+  font-weight: 500;
+}
+
+/* 折叠区：正文里用 <details class="md-details"> 收纳可选内容，
+   避免非主线内容（例如附加脚本、长截图）把页面撑得很长 */
+.markdown-body .md-details {
+  border: 1px solid var(--atz-surface-border);
+  border-radius: 0.7rem;
+  background: var(--atz-surface);
+  margin: 1rem 0;
+  overflow: hidden;
+}
+.markdown-body .md-details > summary {
+  cursor: pointer;
+  padding: 0.8rem 1.05rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--bs-body-color);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.markdown-body .md-details > summary::-webkit-details-marker {
+  display: none;
+}
+.markdown-body .md-details > summary::before {
+  content: '\f054';
+  font-family: 'Font Awesome 6 Free';
+  font-weight: 900;
+  font-size: 0.7rem;
+  color: var(--bs-primary);
+  transition: transform 0.2s ease;
+}
+.markdown-body .md-details[open] > summary::before {
+  transform: rotate(90deg);
+}
+.markdown-body .md-details > summary:hover {
+  background: var(--bs-tertiary-bg);
+  color: var(--bs-primary);
+}
+.markdown-body .md-details[open] > summary {
+  border-bottom: 1px solid var(--atz-surface-border);
+}
+/* 展开后的内容左右留白，与标题对齐 */
+.markdown-body .md-details > *:not(summary) {
+  margin-left: 1.05rem;
+  margin-right: 1.05rem;
+}
+.markdown-body .md-details > *:nth-child(2) {
+  margin-top: 1rem;
+}
+.markdown-body .md-details > *:last-child {
+  margin-bottom: 1rem;
+}
+
+/* 横向排列的条目列表：用 ::: list 包裹，列表项渲染成一行可换行的胶囊，
+   适合「软件包清单」这类短条目，避免竖向铺满一屏。
+   容器输出为 <div class="md-list"><ul><li>…，这里对内部 ul 与 li 施加样式。 */
+.md-list {
+  margin: 0 0 1rem;
+}
+.md-list > ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+}
+.md-list > ul > li {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0.38rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--atz-surface-border);
+  background: var(--atz-surface);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.5;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+.md-list > ul > li::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--bs-primary);
+  flex: none;
+}
+
+/* ============ 通用小工具类 ============ */
+
+/* 横向排列的条目列表：用 ::: list 包裹，列表项渲染成一行可换行的胶囊，
+   适合「软件包清单」这类短条目，避免竖向铺满一屏 */
+.md-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+.md-list > li {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.38rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--atz-surface-border);
+  background: var(--atz-surface);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.5;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+.md-list > li::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--bs-primary);
+  flex: none;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+.hover-lift {
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.1);
+}
+a.stretched-link::after {
+  z-index: 2;
+}
+.bg-brand {
+  background-color: var(--atz-brand) !important;
+}
+.text-brand {
+  color: var(--atz-brand) !important;
+}
+/* 暗色主题下 Bootstrap 亮色底徽标过亮 */
+[data-bs-theme='dark'] .badge.text-bg-light {
+  background: var(--bs-tertiary-bg) !important;
+  color: var(--bs-body-color) !important;
+  border: 1px solid var(--atz-surface-border);
+}
+[data-bs-theme='dark'] .table-light {
+  --bs-table-bg: var(--bs-tertiary-bg);
+  --bs-table-color: var(--bs-body-color);
+  border-color: var(--atz-surface-border);
+}
+
+/* 焦点可见性（键盘导航） */
+:focus-visible {
+  outline: 2px solid var(--bs-primary);
+  outline-offset: 2px;
+}

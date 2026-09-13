@@ -1,0 +1,94 @@
+# 铜豌豆 Linux 官网 nginx 参考配置
+#
+# 站点为纯静态产物（dist/），每个路由都有一个预渲染好的 index.html。
+#
+# 关键点：
+#   1. try_files 必须回落到 $uri/index.html —— 否则 /devel 这类目录型路由会 404
+#      （只写 $uri/ 时 nginx 才会走 index 指令，显式写出来更稳妥）。
+#   2. 末尾回落到 /index.html，交给前端路由处理未知路径。
+#   3. 老站 .htm 地址在构建时已单独产出静态文件，无需 rewrite；
+#      下面的 301 规则是可选的「权重收敛」，把老地址永久重定向到新地址。
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name www.atzlinux.com atzlinux.com;
+
+    # 全部跳转到 https
+    return 301 https://www.atzlinux.com$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name www.atzlinux.com;
+
+    ssl_certificate     /etc/nginx/ssl/atzlinux.com.pem;
+    ssl_certificate_key /etc/nginx/ssl/atzlinux.com.key;
+
+    root /var/www/atzlinux-website/dist;
+    index index.html;
+
+    charset utf-8;
+
+    # 带内容哈希的构建产物可以长期缓存
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        access_log off;
+        try_files $uri =404;
+    }
+
+    # 图片等静态资源
+    location ~* \.(?:png|jpe?g|gif|svg|webp|ico|woff2?|ttf|eot)$ {
+        expires 30d;
+        add_header Cache-Control "public";
+        access_log off;
+        try_files $uri =404;
+    }
+
+    # ---------- 可选：老地址 301 收敛到新地址 ----------
+    # 已确认外链/收录情况后再启用；不加也能访问（构建期已生成同名静态文件）。
+    # location = /index.htm      { return 301 /; }
+    # location = /download-iso.htm { return 301 /download; }
+    # location = /allpackages.htm  { return 301 /software; }
+    # location = /devel.htm        { return 301 /devel; }
+    # location = /faq.htm          { return 301 /faq; }
+    # location = /skills.htm       { return 301 /skills; }
+    # location = /yjaz.htm         { return 301 /yjaz; }
+    # location = /contact.htm      { return 301 /contact; }
+    # location = /juanzeng.htm     { return 301 /juanzeng; }
+    # location = /News/index.htm   { return 301 /news; }
+
+    # HTML 不缓存，保证发布后立即生效
+    location ~* \.html?$ {
+        add_header Cache-Control "no-cache, must-revalidate";
+        try_files $uri $uri/index.html =404;
+    }
+
+    # 主入口：目录型路由回落，未知路径交给前端路由
+    location / {
+        try_files $uri $uri/ $uri/index.html /index.html;
+    }
+
+    error_page 404 /404.html;
+    location = /404.html {
+        internal;
+    }
+
+    # 压缩
+    gzip on;
+    gzip_vary on;
+    gzip_min_length 1024;
+    gzip_comp_level 6;
+    gzip_types
+        text/plain text/css text/xml
+        application/javascript application/json
+        application/xml image/svg+xml
+        font/woff2;
+
+    # 安全响应头
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+}

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>铜豌豆 Linux - 基于 Debian 的中文 Linux 开源操作系统</title>
+    <meta
+      name="description"
+      content="铜豌豆 Linux 是基于 Debian 的中文 Linux 开源操作系统，集成 QQ、微信、WPS 等常用中文软件，开箱即用，支持 amd64 与 arm64 架构。"
+    />
+    <meta
+      name="keywords"
+      content="铜豌豆Linux,atzlinux,Debian中文版,中文Linux,国产操作系统,Linux下载,ISO下载,Debian衍生版,一键安装,WPS,微信,QQ,arm64,amd64,实时内核,RT内核"
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="author" content="铜豌豆 Linux 项目；重构：Siem" />
+    <link rel="canonical" href="https://www.atzlinux.com/" />
+
+    <!-- Open Graph / 社交分享 -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="铜豌豆 Linux" />
+    <meta property="og:title" content="铜豌豆 Linux - 基于 Debian 的中文 Linux 开源操作系统" />
+    <meta
+      property="og:description"
+      content="在 Debian 基础上集成常用中文软件，提供一次性安装解决方案，实现真正的开箱即用。"
+    />
+    <meta property="og:url" content="https://www.atzlinux.com/" />
+    <meta property="og:locale" content="zh_CN" />
+
+    <!-- 浏览器主题色（随明暗主题） -->
+    <meta name="theme-color" content="#16181d" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)" />
+
+    <!-- 标签图标：PNG 版站点图标（由 favicon.ico 无损转换而来）；
+         iOS 主屏图标不会被自动发现，必须显式声明 -->
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/logo.png" />
+    <script>
+      // 尽早设置主题，避免暗色模式闪白
+      (function () {
+        try {
+          var t = localStorage.getItem('theme') || 'auto';
+          var dark =
+            t === 'dark' ||
+            (t === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+        } catch (e) {
+          /* 隐私模式下 localStorage 不可用，保持默认浅色 */
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
