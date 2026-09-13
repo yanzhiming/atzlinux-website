@@ -308,8 +308,10 @@ uninstallUrl: https://gitee.com/atzlinux/debian-cn/blob/trixie/uninstall-all-apt
 <div class="gitee-widget" data-gitee-widget="https://gitee.com/atzlinux/debian-cn/widget_preview"></div>
 ```
 
-挂件自带一套写死配色的 `.osc_*` 样式，`global.css` 里用更高优先级的选择器把它拉回站点主题
-（含深色模式），并在窄屏下把它的 float 布局改成上下排列。
+挂件自带一套写死配色、float 布局、固定行高的 `.osc_*` 样式。`global.css` 里统一用
+`.gitee-widget .osc_git_box` 前缀把优先级提到 (0,3,0)（挂件的 `<style>` 在 DOM 里更靠后，
+同优先级会盖掉站点样式），然后把标题栏改成 flex 一行、列表条目做成 Bootstrap list-group
+风格（浅色底 + 描边 + 圆角，逐条分开），并适配深色模式；窄屏下把 float 改成上下两行。
 
 新增图片：
 
