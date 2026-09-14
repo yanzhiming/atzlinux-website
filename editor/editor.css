@@ -32,39 +32,81 @@ body {
   --bs-btn-hover-color: #fff;
 }
 
-/* ---------- 引导提示 ---------- */
-.ed-guide {
-  border: 1px solid rgba(var(--bs-primary-rgb), 0.35);
-  background: rgba(var(--bs-primary-rgb), 0.06);
-  border-radius: 0.65rem;
-  padding: 0.75rem 1rem;
+/* ---------- 引导提示（模态框） ---------- */
+.ed-modal[hidden] {
+  display: none;
 }
-.ed-guide-head {
+.ed-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1090;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  color: var(--bs-primary);
+  justify-content: center;
+  padding: 1rem;
 }
-.ed-guide-toggle {
-  margin-left: auto;
-  border: 0;
-  background: transparent;
+.ed-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+}
+.ed-modal-panel {
+  position: relative;
+  width: min(680px, 100%);
+  max-height: calc(100vh - 2rem);
+  display: flex;
+  flex-direction: column;
+  background: var(--atz-surface);
+  color: var(--bs-body-color);
+  border: 1px solid var(--atz-surface-border);
+  border-radius: 0.75rem;
+  overflow: hidden;
+  box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.35);
+}
+.ed-modal-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--bs-tertiary-bg);
+  border-bottom: 1px solid var(--atz-surface-border);
+}
+.ed-modal-head strong {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.ed-modal-body {
+  padding: 1rem 1.15rem 0.5rem;
+  overflow: auto;
+}
+.ed-modal-sub {
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin: 1.1rem 0 0.3rem;
   color: var(--bs-secondary-color);
-  font-size: 0.8rem;
-  text-decoration: underline;
 }
-.ed-guide-toggle:hover {
-  color: var(--bs-primary);
+.ed-modal-foot {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 1rem;
+  background: var(--bs-tertiary-bg);
+  border-top: 1px solid var(--atz-surface-border);
 }
 .ed-guide-steps {
-  margin: 0.6rem 0 0;
+  margin: 0;
   padding-left: 1.2rem;
   font-size: 0.875rem;
-  line-height: 1.8;
-  color: var(--bs-body-color);
+  line-height: 1.85;
+}
+.ed-guide-steps li {
+  margin-bottom: 0.35rem;
 }
 .ed-guide-steps code {
   font-size: 0.85em;
+}
+.ed-guide-steps .fa-regular {
+  color: var(--bs-secondary-color);
 }
 
 /* ---------- 卡片与标题 ---------- */

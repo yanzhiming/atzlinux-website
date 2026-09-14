@@ -654,12 +654,36 @@ function boot() {
     root.setAttribute('data-bs-theme', root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark');
   });
 
-  const guideToggle = $('guide-toggle');
-  guideToggle.addEventListener('click', () => {
-    const open = $('guide-steps').classList.toggle('d-none') === false;
-    guideToggle.textContent = open ? '收起' : '展开';
-    guideToggle.setAttribute('aria-expanded', String(open));
+  // 引导提示：顶部「怎么用」按钮打开模态框，Esc / 点遮罩 / 点关闭都能关
+  const modal = $('guide-modal');
+  let lastFocus = null;
+  const openGuide = () => {
+    lastFocus = document.activeElement;
+    modal.hidden = false;
+    document.documentElement.style.overflow = 'hidden';
+    modal.querySelector('.ed-modal-panel').focus();
+  };
+  const closeGuide = () => {
+    modal.hidden = true;
+    document.documentElement.style.overflow = '';
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  };
+  $('btn-guide').addEventListener('click', openGuide);
+  modal.addEventListener('click', (e) => {
+    if (e.target.closest('[data-guide-close]')) closeGuide();
   });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.hidden) closeGuide();
+  });
+  // 第一次打开时自动弹一次，之后靠顶部按钮
+  try {
+    if (!localStorage.getItem('ed-guide-seen')) {
+      openGuide();
+      localStorage.setItem('ed-guide-seen', '1');
+    }
+  } catch {
+    /* 隐私模式下 localStorage 不可用，不自动弹 */
+  }
   const fieldsToggle = $('fields-toggle');
   fieldsToggle.addEventListener('click', () => {
     const shown = $('fields-ref').classList.toggle('d-none') === false;
