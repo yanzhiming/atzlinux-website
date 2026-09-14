@@ -10,6 +10,7 @@
 import { ref, reactive, computed, watch } from 'vue';
 import { renderMarkdown } from '../content/markdown.js';
 import { copyText } from './clipboard.js';
+import { listSourceFiles, dirLabel, DIR_ORDER } from '../content/source-files.js';
 
 /* ============================================================
  * 一、数据：图标、取值集合、字段定义、内容类型
@@ -74,9 +75,13 @@ export const FIELD = {
   },
   navLabel: { label: '导航文字', type: 'text', hint: '不写则用标题。' },
   footerOrder: { label: '页脚顺序', type: 'number', hint: '页脚「站内导航」顺序；不写则不出现在页脚。' },
-  toc: { label: '页内目录', type: 'bool', hint: '关掉后不显示右侧「本页目录」。' },
+  toc: { label: '页内目录', type: 'bool', hint: '留空＝默认显示右侧「本页目录」；选 false 关闭。' },
   slug: { label: '自定义 slug', type: 'text', hint: '覆盖由文件名推导的路由，少用。' },
-  noindex: { label: '不单独成页', type: 'bool', hint: '给别的页面提供数据时用，例如一键安装的版本内容。' },
+  noindex: {
+    label: '不单独成页',
+    type: 'bool',
+    hint: '留空＝正常成页；选 true 表示只给别的页面提供数据（如一键安装的版本内容）。',
+  },
   updated: { label: '更新日期', type: 'text', hint: '可选。显示在页面信息里，格式 YYYY-MM-DD。' },
 };
 
@@ -86,7 +91,7 @@ export const KINDS = {
     label: '普通页面（content/docs）',
     short: '普通页面',
     fields: ['title', 'description', 'group', 'order', 'icon'],
-    optional: ['navOrder', 'navLabel', 'footerOrder', 'toc', 'slug', 'updated'],
+    optional: ['navOrder', 'navLabel', 'footerOrder', 'toc', 'slug', 'noindex', 'updated'],
     dir: () => 'content/docs/',
     file: (s) => `${s.slug || '<slug>'}.md`,
     route: (s) => `/${s.slug || '<slug>'}`,
@@ -213,21 +218,53 @@ function yamlValue(v) {
   return s;
 }
 
-/** 按类型拼出 frontmatter（空值不写；bool 只在关闭时写 false） */
-export function buildFrontmatter(kindKey, values) {
+/**
+ * 按类型拼出 frontmatter（空值不写；bool 只在关闭时写 false）。
+ *
+ * @param {string} kindKey
+ * @param {object} values
+ * @param {string[]} [extraLines] 编辑器字段表之外的原始行，原样带回。
+ *   content/docs/yjaz-v1*.md 这类数据文件带有 yjazVersion / architectures 等自定义字段，
+ *   不保留的话「载入 → 输出」会把它们弄丢。
+ */
+export function buildFrontmatter(kindKey, values, extraLines = []) {
   const kind = KINDS[kindKey] || KINDS.docs;
   const lines = [];
   for (const name of [...kind.fields, ...(kind.optional || [])]) {
     const def = FIELD[name] || {};
     const raw = values[name];
     if (def.type === 'bool') {
-      if (raw === 'false') lines.push(`${name}: false`);
+      // true / false 都照写；留空表示「不写这个字段」（如 toc 默认显示、noindex 默认成页）
+      if (raw === 'true' || raw === 'false') lines.push(`${name}: ${raw}`);
       continue;
     }
     const v = yamlValue(raw);
     if (v !== '') lines.push(`${name}: ${v}`);
   }
+  for (const line of extraLines) lines.push(line);
   return `---\n${lines.join('\n')}\n---\n`;
+}
+
+/**
+ * 从 frontmatter 原始行里挑出「编辑器不负责重新生成」的行，原样保留：
+ *  - 字段表之外的字段（如 yjaz 数据文件的 architectures、pageTitle）
+ *  - bool 字段但值不是 true/false 的（编辑器没法用三态下拉表达，留着原文更安全）
+ */
+export function extraFrontmatterLines(lines = [], values = {}, kindKey = '') {
+  const kind = KINDS[kindKey];
+  const known = kind ? new Set([...kind.fields, ...(kind.optional || [])]) : null;
+  return lines.filter((l) => {
+    const k = /^([A-Za-z][\w-]*)\s*:/.exec(l);
+    if (!k) return false;
+    const def = FIELD[k[1]];
+    if (!def) return true; // 字段表之外的
+    if (known && !known.has(k[1])) return true; // 有定义，但不归当前类型管，别弄丢
+    if (def.type === 'bool') {
+      const v = values[k[1]];
+      return v !== 'true' && v !== 'false';
+    }
+    return false;
+  });
 }
 
 /** 解析已有文件的 frontmatter，返回 { values, body } */
@@ -235,17 +272,22 @@ export function parseFrontmatter(text) {
   const src = String(text || '');
   const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(src);
   const values = {};
-  if (!m) return { values, body: src };
-  for (const line of m[1].split(/\r?\n/)) {
+  if (!m) return { values, body: src, lines: [] };
+  const lines = m[1].split(/\r?\n/);
+  for (const line of lines) {
     const kv = /^([A-Za-z][\w-]*)\s*:\s*(.*)$/.exec(line);
     if (!kv) continue;
     let v = kv[2].trim();
-    if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
-      v = v.slice(1, -1);
+    if (v.startsWith('"') || v.startsWith("'")) {
+      if (v.endsWith(v[0])) v = v.slice(1, -1);
+    } else {
+      // 未加引号的标量：YAML 规定「空格 + #」之后是注释，要丢掉
+      // （content/docs/yjaz-v12.md 就写了 `noindex: true    # 由 /yjaz 页面承载`）
+      v = v.replace(/\s+#.*$/, '').trim();
     }
     values[kv[1]] = v;
   }
-  return { values, body: src.slice(m[0].length) };
+  return { values, body: src.slice(m[0].length), lines };
 }
 
 /**
@@ -289,12 +331,18 @@ export function useEditor() {
   const copiedKey = ref('');
   const imgUrl = ref('');
   const imageInfo = ref(null);
-  // 「打开内容」：粘贴 / 链接 / 本地文件三种来源
+  /** 左侧「站内内容」侧边栏是否展开 */
+  const sideOpen = ref(true);
+  // 「打开内容」：粘贴 / 链接 / 本地文件（站内内容已移到左侧侧边栏）
   const openMode = ref('paste');
+  const siteQuery = ref('');
+  const SITE_FILES = listSourceFiles();
   const pasteText = ref('');
   const fetchUrl = ref('');
   const fetchBusy = ref(false);
   const fetchError = ref('');
+  /** 原文件里编辑器字段表之外的行，原样保留（见 buildFrontmatter 注释） */
+  const extraLines = ref([]);
 
   let toastTimer = null;
 
@@ -305,7 +353,7 @@ export function useEditor() {
   const fullPath = computed(() => dir.value + file.value);
   const fieldList = computed(() => meta.value.fields.map((n) => ({ name: n, ...FIELD[n] })));
   const optionalList = computed(() => (meta.value.optional || []).map((n) => ({ name: n, ...FIELD[n] })));
-  const frontmatter = computed(() => buildFrontmatter(kind.value, values));
+  const frontmatter = computed(() => buildFrontmatter(kind.value, values, extraLines.value));
   const fullText = computed(() => `${frontmatter.value}\n${body.value}`);
   const previewHtml = computed(() => renderMarkdown(body.value || ''));
   const charCount = computed(() => `${body.value.length} 字符 · ${body.value.split('\n').length} 行`);
@@ -316,6 +364,107 @@ export function useEditor() {
   const fieldRef = computed(() =>
     Object.entries(FIELD).map(([name, d]) => ({ name, required: !!d.required, hint: d.hint || '' })),
   );
+  /* 「本站内容」：按 content/ 的目录结构做文件树 */
+
+  /** 搜索命中的文件（标题或路径）；搜索时树只保留命中分支并全部展开 */
+  const siteList = computed(() => {
+    const q = siteQuery.value.trim().toLowerCase();
+    if (!q) return SITE_FILES;
+    return SITE_FILES.filter((f) => f.title.toLowerCase().includes(q) || f.file.toLowerCase().includes(q));
+  });
+  const siteSearching = computed(() => siteQuery.value.trim().length > 0);
+
+  /** 展开状态：默认全部收起，点目录才展开（搜索时自动全展开） */
+  const siteExpanded = reactive({});
+  const isExpanded = (path) => siteSearching.value || !!siteExpanded[path];
+  function toggleDir(path) {
+    if (siteSearching.value) return; // 搜索时全部展开，不用手动收放
+    siteExpanded[path] = !siteExpanded[path];
+  }
+
+  /** 由文件清单拼出目录树，并统计每个目录下的文件数 */
+  function buildTree(files) {
+    // 根节点也要标成目录，否则 count() 会在根上提前返回，所有目录的文件数都是 0
+    const root = { path: 'content', name: 'content', label: '内容根目录', dir: true, children: [], count: 0 };
+    const dirs = { content: root };
+    for (const f of files) {
+      const parts = f.file.split('/');
+      let parent = root;
+      let cur = 'content';
+      for (let i = 1; i < parts.length - 1; i++) {
+        cur += '/' + parts[i];
+        if (!dirs[cur]) {
+          dirs[cur] = {
+            path: cur,
+            name: parts[i],
+            label: dirLabel(cur, parts[i]),
+            kindKey: parts[1],
+            dir: true,
+            children: [],
+            count: 0,
+          };
+          parent.children.push(dirs[cur]);
+        }
+        parent = dirs[cur];
+      }
+      parent.children.push({ path: f.file, name: parts[parts.length - 1], dir: false, item: f });
+    }
+    const count = (node) => {
+      if (!node.dir) return 1;
+      node.count = node.children.reduce((n, c) => n + count(c), 0);
+      return node.count;
+    };
+    count(root);
+    /** 文件排序：按分类来 —— 新闻新→旧；使用技巧/常见问题按 category 再按 order；
+     *  普通页面按 group 再按 order；都相同才比文件名 */
+    const cmpFile = (a, b) => {
+      // 注意：这里拿到的是 listSourceFiles() 的条目，只有 file / slug，没有 name
+      const byName = () => a.file.localeCompare(b.file);
+      if (a.kind === 'news' || b.kind === 'news') {
+        return (b.date || '').localeCompare(a.date || '') || byName();
+      }
+      if (a.kind === 'skills' || a.kind === 'faq') {
+        const c = (a.category || '').localeCompare(b.category || '', 'zh');
+        if (c) return c;
+      } else {
+        const g = (a.group || '').localeCompare(b.group || '', 'zh');
+        if (g) return g;
+      }
+      return (a.order || 0) - (b.order || 0) || byName();
+    };
+    const sort = (node) => {
+      if (!node.children) return;
+      node.children.sort((a, b) => {
+        if (a.dir !== b.dir) return a.dir ? -1 : 1;
+        if (a.dir && b.dir) {
+          const ka = DIR_ORDER[a.kindKey] ?? 9;
+          const kb = DIR_ORDER[b.kindKey] ?? 9;
+          if (ka !== kb) return ka - kb;
+          // 纯数字目录（新闻年份）新的在前
+          if (/^\d+$/.test(a.name) && /^\d+$/.test(b.name)) return b.name.localeCompare(a.name);
+          return a.name.localeCompare(b.name);
+        }
+        return cmpFile(a.item, b.item);
+      });
+      node.children.forEach(sort);
+    };
+    sort(root);
+    return root;
+  }
+
+  /** 摊平成可渲染的行：目录在前、文件在后，按展开状态决定是否下钻 */
+  const siteRows = computed(() => {
+    const rows = [];
+    const walk = (node, depth) => {
+      for (const c of node.children || []) {
+        rows.push({ ...c, depth });
+        if (c.dir && isExpanded(c.path)) walk(c, depth + 1);
+      }
+    };
+    walk(buildTree(siteList.value), 0);
+    return rows;
+  });
+
   /** combo 类型的候选值 */
   const categoryOptions = computed(() => (kind.value === 'skills' ? SKILL_CATEGORIES : FAQ_CATEGORIES));
 
@@ -350,6 +499,7 @@ export function useEditor() {
   /* ---------- 引导流程 ---------- */
   function startNew() {
     body.value = meta.value.bodyStart;
+    extraLines.value = [];
     openModal('kind');
   }
   function kindNext() {
@@ -377,6 +527,7 @@ export function useEditor() {
   /** 打开「打开内容」对话框 */
   function openOpenDialog() {
     fetchError.value = '';
+    openMode.value = 'paste';
     openModal('open');
   }
 
@@ -389,12 +540,15 @@ export function useEditor() {
    * @param {string} [opts.source]      提示语里说明来源
    */
   function loadText(text, { name = '', forcedKind = '', source = '' } = {}) {
-    const { values: parsed, body: text2 } = parseFrontmatter(text);
+    const { values: parsed, body: text2, lines } = parseFrontmatter(text);
     const k = forcedKind || guessKind(parsed, kind.value);
     kind.value = k;
     for (const key of Object.keys(values)) delete values[key];
-    Object.assign(values, defaultsFor(k), parsed);
+    // 只填文件里有的字段：不要套 defaultsFor（否则会给没有 icon 的文件硬加一个，
+    // 「载入 → 输出」就不再是原文件了）
+    Object.assign(values, parsed);
     if (k !== 'news' && !values.slug && name) values.slug = name.replace(/\.md$/i, '');
+    extraLines.value = extraFrontmatterLines(lines, parsed, k);
     body.value = text2.replace(/^\n+/, '');
     started.value = true;
     closeModal('open');
@@ -418,6 +572,11 @@ export function useEditor() {
       loadText(String(reader.result), { name: f.name, forcedKind, source: f.name });
     };
     reader.readAsText(f);
+  }
+
+  /** 从本站已有内容载入（原文就在包里，不需要请求） */
+  function loadFromSite(item) {
+    loadText(item.raw, { name: item.slug, forcedKind: item.kind, source: item.file });
   }
 
   /** 直接粘贴 Markdown 内容 */
@@ -591,6 +750,7 @@ cd www && git add -A && git commit -m "新增内容" && git push`;
     previewHtml,
     charCount,
     slugInvalid,
+    extraLines,
     fieldRef,
     categoryOptions,
     toastMsg,
@@ -610,11 +770,20 @@ cd www && git add -A && git commit -m "新增内容" && git push`;
     reopenSetup,
     onKindChange,
     openMode,
+    sideOpen,
+    siteQuery,
+    siteList,
+    siteRows,
+    siteSearching,
+    isExpanded,
+    toggleDir,
+    siteFileCount: SITE_FILES.length,
     pasteText,
     fetchUrl,
     fetchBusy,
     fetchError,
     openOpenDialog,
+    loadFromSite,
     loadFile,
     loadPasted,
     loadFromUrl,

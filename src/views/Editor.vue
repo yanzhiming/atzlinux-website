@@ -47,6 +47,13 @@ const {
   imgUrl,
   imageInfo,
   openMode,
+  sideOpen,
+  siteQuery,
+  siteRows,
+  siteSearching,
+  isExpanded,
+  toggleDir,
+  siteFileCount,
   pasteText,
   fetchUrl,
   fetchBusy,
@@ -61,6 +68,7 @@ const {
   reopenSetup,
   onKindChange,
   openOpenDialog,
+  loadFromSite,
   loadFile,
   loadPasted,
   loadFromUrl,
@@ -121,8 +129,65 @@ watch(
   <div class="ed-page">
     <input ref="fileInput" type="file" accept=".md,.markdown,text/markdown" hidden @change="onFileChange" />
 
-    <!-- ===== 开始页：新建文件 / 打开文件 ===== -->
-    <section v-if="!started" class="ed-start">
+    <!-- ===== 左侧：站内内容（可展开收起） ===== -->
+    <div class="ed-shell" :class="{ 'is-collapsed': !sideOpen }">
+      <aside class="ed-siderail">
+        <div class="ed-siderail-head">
+          <i v-if="sideOpen" class="fa-solid fa-book-open" aria-hidden="true"></i>
+          <span v-if="sideOpen">站内内容</span>
+          <span v-if="sideOpen" class="ed-siderail-count">{{ siteFileCount }}</span>
+          <button
+            type="button"
+            class="ed-siderail-toggle"
+            :title="sideOpen ? '收起站内内容' : '展开站内内容'"
+            :aria-label="sideOpen ? '收起站内内容' : '展开站内内容'"
+            @click="sideOpen = !sideOpen"
+          >
+            <i class="fa-solid" :class="sideOpen ? 'fa-chevron-left' : 'fa-chevron-right'"></i>
+          </button>
+        </div>
+
+        <input
+          v-if="sideOpen"
+          v-model="siteQuery"
+          type="search"
+          class="form-control form-control-sm ed-siderail-search"
+          placeholder="搜索标题或路径"
+        />
+
+        <div v-if="sideOpen" class="ed-tree">
+          <button
+            v-for="row in siteRows"
+            :key="row.path"
+            type="button"
+            class="ed-tree-row"
+            :class="{ 'is-dir': row.dir }"
+            :style="{ paddingLeft: 0.5 + row.depth * 0.9 + 'rem' }"
+            @click="row.dir ? toggleDir(row.path) : loadFromSite(row.item)"
+          >
+            <i
+              v-if="row.dir"
+              class="fa-solid ed-tree-caret"
+              :class="isExpanded(row.path) ? 'fa-caret-down' : 'fa-caret-right'"
+              aria-hidden="true"
+            ></i>
+            <i
+              class="ed-tree-icon"
+              :class="row.dir ? 'fa-regular fa-folder' : 'fa-regular fa-file-lines'"
+              aria-hidden="true"
+            ></i>
+            <span class="ed-tree-name">{{ row.dir ? row.label : row.item.title }}</span>
+            <code :class="{ 'ed-tree-dirname': row.dir }">{{ row.dir ? row.name + '/' : row.name }}</code>
+            <span v-if="row.dir" class="ed-tree-count">{{ row.count }}</span>
+          </button>
+          <div v-if="!siteRows.length" class="text-secondary small py-3 text-center">没有匹配的内容</div>
+        </div>
+      </aside>
+
+      <!-- ===== 主区 ===== -->
+      <div class="ed-main">
+        <!-- 开始页：新建文件 / 打开文件 -->
+        <section v-if="!started" class="ed-start">
       <div class="ed-start-card">
         <i class="fa-solid fa-file-pen ed-start-icon" aria-hidden="true"></i>
         <h1 class="ed-start-title">站点 Markdown 编辑器</h1>
@@ -277,6 +342,8 @@ watch(
           </section>
         </div>
       </div>
+      </div>
+    </div>
     </div>
 
     <!-- ===== 引导第 1 步：内容类型与存放位置 ===== -->
@@ -392,8 +459,9 @@ watch(
             </div>
 
             <select v-else-if="f.type === 'bool'" v-model="values[f.name]" class="form-select form-select-sm">
-              <option value="">默认（显示）</option>
-              <option value="false">关闭</option>
+              <option value="">默认（不写这个字段）</option>
+              <option value="true">true</option>
+              <option value="false">false</option>
             </select>
 
             <input
@@ -407,6 +475,16 @@ watch(
             <div v-if="f.hint" class="form-text">{{ f.hint }}</div>
           </div>
 
+          <div v-if="extraLines.length" class="ed-extra">
+            <i class="fa-solid fa-shield-halved me-1"></i>
+            这篇还有 {{ extraLines.length }} 行本类型之外的头部字段（{{
+              extraLines
+                .map((l) => (l.match(/^([A-Za-z][\w-]*)\s*:/) || [, ''])[1])
+                .filter(Boolean)
+                .join('、')
+            }}），会<strong>原样保留</strong>，不用管。
+          </div>
+
           <details v-if="optionalList.length" class="ed-optional">
             <summary>可选字段（{{ optionalList.map((f) => f.label).join('、') }}）</summary>
             <div class="pt-2">
@@ -418,8 +496,9 @@ watch(
                   </span>
                 </label>
                 <select v-if="f.type === 'bool'" v-model="values[f.name]" class="form-select form-select-sm">
-                  <option value="">默认（显示）</option>
-                  <option value="false">关闭</option>
+                  <option value="">默认（不写这个字段）</option>
+                  <option value="true">true</option>
+                  <option value="false">false</option>
                 </select>
                 <input
                   v-else
@@ -599,7 +678,8 @@ watch(
               可以复制、下载 <code>.md</code>，或「另存为」直接存进仓库对应目录（Chrome / Edge 可以选目录）。
             </li>
             <li>
-              <strong>打开内容</strong> —— 预览标题右边的「打开」提供三种方式：
+              <strong>打开内容</strong> —— 预览标题右边的「打开」提供四种方式：
+              <strong>左侧「站内内容」</strong>（按目录列成文件树，点开目录再点文件即可再编辑）、
               <strong>粘贴内容</strong>（整段 Markdown 直接贴进来）、
               <strong>从链接读取</strong>（读 Markdown 原文地址，需对方允许跨域）、
               <strong>本地文件</strong>（选一个 <code>.md</code>）。
@@ -974,6 +1054,74 @@ watch(
   padding: 0;
 }
 
+/* ---------- 左侧：站内内容侧边栏 ----------
+   .ed-shell 是「侧边栏 + 主区」两列；收起时侧边栏缩成一条竖栏，只留展开按钮。 */
+.ed-shell {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  gap: 1rem;
+}
+.ed-shell.is-collapsed {
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+}
+.ed-siderail {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--atz-surface-border);
+  border-radius: 0.55rem;
+  background: var(--atz-surface);
+}
+.ed-siderail-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.55rem;
+  background: var(--bs-tertiary-bg);
+  border-bottom: 1px solid var(--atz-surface-border);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.is-collapsed .ed-siderail-head {
+  border-bottom: 0;
+  justify-content: center;
+  padding: 0.5rem 0;
+}
+.ed-siderail-count {
+  font-size: 0.7rem;
+  font-weight: 400;
+  color: var(--bs-secondary-color);
+  background: var(--atz-surface);
+  border-radius: 999px;
+  padding: 0 0.4rem;
+}
+.ed-siderail-toggle {
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: var(--bs-secondary-color);
+  line-height: 1;
+}
+.ed-siderail-toggle:hover {
+  color: var(--bs-primary);
+}
+.is-collapsed .ed-siderail-toggle {
+  margin-left: 0;
+}
+.ed-siderail-search {
+  flex: none;
+  width: auto;
+  margin: 0.5rem 0.55rem;
+}
+.ed-main {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
 /* ---------- 右侧：预览独立成一块 ----------
    整列吃满可用高度：预览占满剩余空间并自己滚动（内容再长也只动它），
    下面两个辅助面板收成折叠条，展开时预览自动让出高度。 */
@@ -1091,6 +1239,94 @@ watch(
   line-height: 1.7;
 }
 
+/* ---------- 原样保留的额外字段提示 ---------- */
+.ed-extra {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px dashed rgba(var(--bs-primary-rgb), 0.45);
+  border-radius: 0.5rem;
+  background: rgba(var(--bs-primary-rgb), 0.05);
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--bs-secondary-color);
+}
+.ed-extra strong {
+  color: var(--bs-body-color);
+}
+
+/* ---------- 「本站内容」文件树 ---------- */
+.ed-tree {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  font-size: 0.85rem;
+}
+.ed-tree-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  padding: 0.28rem 0.7rem;
+  border: 0;
+  background: transparent;
+  color: var(--bs-body-color);
+  text-align: left;
+  font-size: inherit;
+}
+.ed-tree-row:hover {
+  background: rgba(var(--bs-primary-rgb), 0.08);
+}
+.ed-tree-caret {
+  flex: none;
+  width: 0.7rem;
+  font-size: 0.7rem;
+  color: var(--bs-secondary-color);
+}
+.ed-tree-icon {
+  flex: none;
+  color: var(--bs-primary);
+  opacity: 0.85;
+}
+.ed-tree-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ed-tree-count {
+  flex: none;
+  font-size: 0.7rem;
+  color: var(--bs-secondary-color);
+  background: var(--bs-tertiary-bg);
+  border-radius: 999px;
+  padding: 0 0.4rem;
+  margin-left: 0.2rem;
+}
+.ed-tree-row code {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.72rem;
+  color: var(--bs-secondary-color);
+  background: transparent;
+  text-align: right;
+}
+/* 目录行：中文名 + 目录名并排，目录名紧跟在名字后面 */
+.ed-tree-row.is-dir .ed-tree-dirname {
+  flex: 0 1 auto;
+  text-align: left;
+  margin-left: 0.1rem;
+}
+.ed-tree-row.is-dir .ed-tree-count {
+  margin-left: auto;
+}
+.ed-tree-row.is-dir .ed-tree-name {
+  font-weight: 600;
+}
+
 /* ---------- 模态框 ---------- */
 .ed-modal {
   position: fixed;
@@ -1188,6 +1424,23 @@ watch(
     height: auto;
     padding: 1rem;
     overflow: visible;
+  }
+  .ed-shell,
+  .ed-shell.is-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ed-siderail {
+    max-height: 22rem;
+  }
+  .is-collapsed .ed-siderail {
+    max-height: none;
+  }
+  .is-collapsed .ed-siderail-head {
+    justify-content: flex-start;
+    padding: 0.4rem 0.55rem;
+  }
+  .is-collapsed .ed-siderail-toggle {
+    margin-left: auto;
   }
   .ed-layout {
     grid-template-columns: minmax(0, 1fr);
