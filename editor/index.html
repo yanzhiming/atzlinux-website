@@ -22,10 +22,9 @@
           <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-guide">
             <i class="fa-regular fa-circle-question me-1"></i>怎么用
           </button>
-          <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-open">
-            <i class="fa-regular fa-folder-open me-1"></i>打开已有 .md
+          <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-open-top" title="打开已有的 .md">
+            <i class="fa-regular fa-folder-open me-1"></i>打开
           </button>
-          <input type="file" id="file-input" accept=".md,.markdown,text/markdown" hidden />
           <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-theme" title="切换预览明暗主题">
             <i class="fa-solid fa-circle-half-stroke"></i>
           </button>
@@ -36,120 +35,67 @@
       </div>
     </header>
 
+    <input type="file" id="file-input" accept=".md,.markdown,text/markdown" hidden />
+
     <div class="container-fluid py-3">
-      <div class="row g-3">
-        <!-- 左：表单 + 编辑器 -->
+      <!-- ===== 开始页：新建文件 / 打开文件 ===== -->
+      <section class="ed-start" id="start-screen">
+        <div class="ed-start-card">
+          <i class="fa-solid fa-file-pen ed-start-icon" aria-hidden="true"></i>
+          <h1 class="ed-start-title">站点 Markdown 编辑器</h1>
+          <p class="ed-start-desc">
+            写 <code>content/</code> 下的文章与站点内容。右侧预览用的是站点自己的渲染管线，
+            提示块、折叠区、代码块工具条都是线上真实效果。
+          </p>
+
+          <div class="ed-start-actions">
+            <button type="button" class="ed-start-btn is-primary" id="btn-new">
+              <i class="fa-solid fa-plus" aria-hidden="true"></i>
+              <strong>新建文件</strong>
+              <small>三步引导：① 内容类型与存放位置 → ② 头部信息 → ③ 写正文并输出</small>
+            </button>
+            <button type="button" class="ed-start-btn" id="btn-open">
+              <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
+              <strong>打开文件</strong>
+              <small>读入一个已有的 <code>.md</code>，自动识别类型并回填头部信息</small>
+            </button>
+          </div>
+
+          <div class="ed-start-tip">不知道从哪下手？先点右上角「怎么用」看一眼说明</div>
+        </div>
+      </section>
+
+      <!-- ===== 编辑区：新建走完引导、或打开文件后出现 ===== -->
+      <div class="row g-3" id="editor-main" hidden>
         <div class="col-12 col-xl-6">
-          <!-- 1. 类型与存放位置 -->
-          <section class="card mb-3">
-            <div class="card-body">
-              <h2 class="ed-h">1. 内容类型与存放位置</h2>
-              <div class="row g-2 align-items-end">
-                <div class="col-sm-5">
-                  <label class="form-label" for="kind">内容类型</label>
-                  <select class="form-select" id="kind"></select>
-                </div>
-                <div class="col-sm-7" id="slug-wrap">
-                  <label class="form-label" for="slug">
-                    文件名（slug）
-                    <span class="ed-help" title="文件名就是 URL 末段：content/faq/no-wifi.md → /faq/no-wifi。只能用英文小写字母、数字和连字符。">
-                      <i class="fa-regular fa-circle-question"></i>
-                    </span>
-                  </label>
-                  <input type="text" class="form-control" id="slug" placeholder="例如 makeusb" autocomplete="off" />
-                </div>
-                <div class="col-sm-7 d-none" id="date-wrap">
-                  <label class="form-label" for="date">
-                    发布日期
-                    <span class="ed-help" title="新闻文件名必须是 8 位日期：content/news/2026/20260822.md">
-                      <i class="fa-regular fa-circle-question"></i>
-                    </span>
-                  </label>
-                  <input type="date" class="form-control" id="date" />
-                </div>
-              </div>
-
-              <div class="ed-path mt-3" id="path-box">
-                <div class="ed-path-row">
-                  <span class="ed-path-label">存放目录</span>
-                  <code id="out-dir">content/docs/</code>
-                  <button type="button" class="ed-copy" data-copy="out-dir" title="复制目录">
-                    <i class="fa-regular fa-copy"></i>
-                  </button>
-                </div>
-                <div class="ed-path-row">
-                  <span class="ed-path-label">完整路径</span>
-                  <code id="out-path">content/docs/&lt;slug&gt;.md</code>
-                  <button type="button" class="ed-copy" data-copy="out-path" title="复制路径">
-                    <i class="fa-regular fa-copy"></i>
-                  </button>
-                </div>
-                <div class="ed-path-row">
-                  <span class="ed-path-label">访问地址</span>
-                  <code id="out-route">/&lt;slug&gt;</code>
-                  <button type="button" class="ed-copy" data-copy="out-route" title="复制地址">
-                    <i class="fa-regular fa-copy"></i>
-                  </button>
-                </div>
-                <div class="ed-path-hint" id="out-hint"></div>
-              </div>
+          <!-- 已选配置摘要，随时可以重新设置 -->
+          <div class="ed-summary mb-3">
+            <div class="ed-summary-main">
+              <span class="ed-summary-kind" id="sum-kind">普通页面</span>
+              <code id="sum-path">content/docs/&lt;slug&gt;.md</code>
             </div>
-          </section>
+            <button type="button" class="btn btn-sm btn-outline-secondary flex-none" id="btn-resetup">
+              <i class="fa-solid fa-sliders me-1"></i>重新设置
+            </button>
+          </div>
 
-          <!-- 2. 头部字段 -->
-          <section class="card mb-3">
-            <div class="card-body">
-              <h2 class="ed-h">
-                2. 头部信息（frontmatter）
-                <button type="button" class="btn btn-sm btn-outline-secondary ms-auto" id="btn-fields">
-                  <i class="fa-regular fa-rectangle-list me-1"></i>查看全部字段说明
-                </button>
-              </h2>
-              <div id="fields"></div>
-            </div>
-          </section>
-
-          <!-- 3. 正文 -->
-          <section class="card mb-3">
+          <section class="card">
             <div class="card-body">
               <h2 class="ed-h">3. 正文</h2>
               <div class="ed-toolbar" id="toolbar"></div>
               <textarea
                 class="form-control ed-body"
                 id="body"
-                rows="18"
+                rows="20"
                 spellcheck="false"
                 placeholder="正文从二级标题开始（页面标题由 title 自动渲染，正文不要再写一遍大标题）"
               ></textarea>
-              <div class="ed-count text-secondary small mt-1" id="count"></div>
-            </div>
-          </section>
-
-          <!-- 4. 输出 -->
-          <section class="card mb-3">
-            <div class="card-body">
-              <h2 class="ed-h">
-                4. 输出
-                <span class="badge text-bg-light ms-auto" id="out-name">文件.md</span>
-              </h2>
-              <div class="d-flex flex-wrap gap-2 mb-2">
-                <button type="button" class="btn btn-sm btn-primary" id="btn-saveas">
-                  <i class="fa-solid fa-floppy-disk me-1"></i>另存为…
-                </button>
-                <button type="button" class="btn btn-sm btn-outline-primary" id="btn-download">
-                  <i class="fa-solid fa-download me-1"></i>下载 .md
-                </button>
-                <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-copy-all">
-                  <i class="fa-regular fa-copy me-1"></i>复制全文
-                </button>
-                <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-copy-body">
-                  <i class="fa-regular fa-copy me-1"></i>只复制正文
-                </button>
-                <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-copy-cmd">
-                  <i class="fa-solid fa-terminal me-1"></i>复制后续命令
+              <div class="d-flex align-items-center gap-2 mt-2">
+                <span class="ed-count text-secondary small" id="count"></span>
+                <button type="button" class="btn btn-sm btn-primary ms-auto" id="btn-output">
+                  <i class="fa-solid fa-arrow-right-from-bracket me-1"></i>输出…
                 </button>
               </div>
-              <pre class="ed-output"><code id="output"></code></pre>
             </div>
           </section>
         </div>
@@ -230,7 +176,142 @@
       </footer>
     </div>
 
-    <!-- 引导提示：顶部「怎么用」按钮打开 -->
+    <!-- ===== 引导第 1 步：内容类型与存放位置 ===== -->
+    <div class="ed-modal" id="kind-modal" hidden>
+      <div class="ed-modal-backdrop" data-modal-close></div>
+      <div class="ed-modal-panel" role="dialog" aria-modal="true" aria-labelledby="kind-title" tabindex="-1">
+        <header class="ed-modal-head">
+          <strong id="kind-title"><span class="ed-step">1</span>内容类型与存放位置</strong>
+          <button type="button" class="btn-close" aria-label="关闭" data-modal-close></button>
+        </header>
+        <div class="ed-modal-body">
+          <div class="row g-2 align-items-end">
+            <div class="col-sm-6">
+              <label class="form-label" for="kind">内容类型</label>
+              <select class="form-select" id="kind"></select>
+            </div>
+            <div class="col-sm-6" id="slug-wrap">
+              <label class="form-label" for="slug">
+                文件名（slug）
+                <span class="ed-help" title="文件名就是 URL 末段：content/faq/no-wifi.md → /faq/no-wifi。只能用英文小写字母、数字和连字符。">
+                  <i class="fa-regular fa-circle-question"></i>
+                </span>
+              </label>
+              <input type="text" class="form-control" id="slug" placeholder="例如 makeusb" autocomplete="off" />
+            </div>
+            <div class="col-sm-6 d-none" id="date-wrap">
+              <label class="form-label" for="date">
+                发布日期
+                <span class="ed-help" title="新闻文件名必须是 8 位日期：content/news/2026/20260822.md">
+                  <i class="fa-regular fa-circle-question"></i>
+                </span>
+              </label>
+              <input type="date" class="form-control" id="date" />
+            </div>
+          </div>
+
+          <div class="ed-path mt-3" id="path-box">
+            <div class="ed-path-row">
+              <span class="ed-path-label">存放目录</span>
+              <code id="out-dir">content/docs/</code>
+              <button type="button" class="ed-copy" data-copy="out-dir" title="复制目录">
+                <i class="fa-regular fa-copy"></i>
+              </button>
+            </div>
+            <div class="ed-path-row">
+              <span class="ed-path-label">完整路径</span>
+              <code id="out-path">content/docs/&lt;slug&gt;.md</code>
+              <button type="button" class="ed-copy" data-copy="out-path" title="复制路径">
+                <i class="fa-regular fa-copy"></i>
+              </button>
+            </div>
+            <div class="ed-path-row">
+              <span class="ed-path-label">访问地址</span>
+              <code id="out-route">/&lt;slug&gt;</code>
+              <button type="button" class="ed-copy" data-copy="out-route" title="复制地址">
+                <i class="fa-regular fa-copy"></i>
+              </button>
+            </div>
+            <div class="ed-path-hint" id="out-hint"></div>
+          </div>
+        </div>
+        <footer class="ed-modal-foot">
+          <span class="text-secondary small me-auto">决定文件放哪个目录、需要哪些头部字段</span>
+          <button type="button" class="btn btn-sm btn-primary" id="kind-next">
+            下一步：头部信息<i class="fa-solid fa-arrow-right ms-1"></i>
+          </button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- ===== 引导第 2 步：头部信息 ===== -->
+    <div class="ed-modal" id="meta-modal" hidden>
+      <div class="ed-modal-backdrop" data-modal-close></div>
+      <div class="ed-modal-panel" role="dialog" aria-modal="true" aria-labelledby="meta-title" tabindex="-1">
+        <header class="ed-modal-head">
+          <strong id="meta-title"><span class="ed-step">2</span>头部信息（frontmatter）</strong>
+          <button type="button" class="btn-close" aria-label="关闭" data-modal-close></button>
+        </header>
+        <div class="ed-modal-body">
+          <div id="fields"></div>
+        </div>
+        <footer class="ed-modal-foot">
+          <button type="button" class="btn btn-sm btn-outline-secondary me-auto" id="meta-prev">
+            <i class="fa-solid fa-arrow-left me-1"></i>上一步
+          </button>
+          <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-fields">
+            <i class="fa-regular fa-rectangle-list me-1"></i>全部字段说明
+          </button>
+          <button type="button" class="btn btn-sm btn-primary" id="meta-done">
+            开始写正文<i class="fa-solid fa-arrow-right ms-1"></i>
+          </button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- ===== 输出：正文编辑区最下方的「输出…」按钮打开 ===== -->
+    <div class="ed-modal" id="output-modal" hidden>
+      <div class="ed-modal-backdrop" data-modal-close></div>
+      <div class="ed-modal-panel" role="dialog" aria-modal="true" aria-labelledby="output-title" tabindex="-1">
+        <header class="ed-modal-head">
+          <strong id="output-title"><i class="fa-solid fa-file-export me-2"></i>输出文件</strong>
+          <span class="badge text-bg-light ms-2" id="out-name">文件.md</span>
+          <button type="button" class="btn-close ms-auto" aria-label="关闭" data-modal-close></button>
+        </header>
+        <div class="ed-modal-body">
+          <div class="ed-path mb-3">
+            <div class="ed-path-row">
+              <span class="ed-path-label">保存到</span>
+              <code id="out-path2"></code>
+              <button type="button" class="ed-copy" data-copy="out-path2" title="复制路径">
+                <i class="fa-regular fa-copy"></i>
+              </button>
+            </div>
+          </div>
+          <pre class="ed-output"><code id="output"></code></pre>
+        </div>
+        <footer class="ed-modal-foot flex-wrap">
+          <button type="button" class="btn btn-sm btn-primary" id="btn-saveas">
+            <i class="fa-solid fa-floppy-disk me-1"></i>另存为…
+          </button>
+          <button type="button" class="btn btn-sm btn-outline-primary" id="btn-download">
+            <i class="fa-solid fa-download me-1"></i>下载 .md
+          </button>
+          <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-copy-all">
+            <i class="fa-regular fa-copy me-1"></i>复制全文
+          </button>
+          <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-copy-body">
+            <i class="fa-regular fa-copy me-1"></i>只复制正文
+          </button>
+          <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-copy-cmd">
+            <i class="fa-solid fa-terminal me-1"></i>复制后续命令
+          </button>
+          <button type="button" class="btn btn-sm btn-outline-secondary ms-auto" data-modal-close>关闭</button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- ===== 引导提示 ===== -->
     <div class="ed-modal" id="guide-modal" hidden>
       <div class="ed-modal-backdrop" data-modal-close></div>
       <div class="ed-modal-panel" role="dialog" aria-modal="true" aria-labelledby="guide-title" tabindex="-1">
@@ -241,21 +322,21 @@
         <div class="ed-modal-body">
           <ol class="ed-guide-steps">
             <li>
-              <strong>选内容类型</strong> —— 决定文件放哪个目录、需要哪些头部字段。
-              下面的「存放目录」会实时算出将要保存到的完整路径与访问地址。
-            </li>
-            <li>
-              <strong>填头部信息</strong>（frontmatter）—— 每个字段下面都有一行说明，
-              鼠标移到字段旁的 <i class="fa-regular fa-circle-question"></i> 也能看到作用；
-              点「查看全部字段说明」有完整表格。
+              <strong>新建文件</strong> —— 从开始页点「新建文件」，依次弹两步：
+              <strong>① 内容类型与存放位置</strong>（决定文件放哪个目录、需要哪些头部字段）、
+              <strong>② 头部信息</strong>。两步都实时算出将要保存到的完整路径与访问地址。
             </li>
             <li>
               <strong>写正文</strong> —— 上方工具栏可以插入代码块、提示块、折叠区、表格等站点支持的写法；
               右边就是站点里的实际渲染效果（用的是站点自己的渲染管线）。
             </li>
             <li>
-              <strong>保存</strong> —— 复制内容、下载 <code>.md</code>，或「另存为」直接存进仓库对应目录
-              （Chrome / Edge 可以选目录）。存好后跑一次 <code>npm run build</code> 就能看到效果。
+              <strong>输出</strong> —— 正文下方的「输出…」按钮会弹出完整文件内容，
+              可以复制、下载 <code>.md</code>，或「另存为」直接存进仓库对应目录（Chrome / Edge 可以选目录）。
+            </li>
+            <li>
+              <strong>打开文件</strong> —— 开始页的「打开文件」读入一个已有的 <code>.md</code>，
+              解析 frontmatter 回填表单，改完直接输出覆盖。编辑中也可以点顶部「重新设置」回到第 ① 步。
             </li>
           </ol>
 
@@ -271,19 +352,17 @@
               图片一律自托管：用右下角「图片助手」算出 <code>public/images/&lt;host&gt;/&lt;路径&gt;</code>
               与正文引用路径。
             </li>
-            <li>
-              要发布就点「复制后续命令」，里面是构建、同步 <code>www</code>、推送的完整命令。
-            </li>
+            <li>存好后跑一次 <code>npm run build</code> 看效果；要发布就点「复制后续命令」。</li>
           </ul>
         </div>
         <footer class="ed-modal-foot">
-          <span class="text-secondary small me-auto">下次可点顶部「怎么用」重新打开</span>
+          <span class="text-secondary small me-auto">随时可点顶部「怎么用」重新打开</span>
           <button type="button" class="btn btn-sm btn-primary" data-modal-close>知道了</button>
         </footer>
       </div>
     </div>
 
-    <!-- 字段说明：与「怎么用」同一个模态框样式 -->
+    <!-- ===== 全部字段说明 ===== -->
     <div class="ed-modal" id="fields-modal" hidden>
       <div class="ed-modal-backdrop" data-modal-close></div>
       <div class="ed-modal-panel" role="dialog" aria-modal="true" aria-labelledby="fields-title" tabindex="-1">

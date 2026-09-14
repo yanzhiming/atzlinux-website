@@ -475,6 +475,10 @@ function update() {
   $('out-path').textContent = dir + file;
   $('out-route').textContent = route;
   $('out-name').textContent = file;
+  // 编辑区摘要条 + 输出模态框里的同一份路径
+  $('sum-kind').textContent = kind.label.split('（')[0];
+  $('sum-path').textContent = dir + file;
+  if ($('out-path2')) $('out-path2').textContent = dir + file;
   $('out-hint').innerHTML = `<i class="fa-regular fa-lightbulb me-1"></i>${kind.hint}`;
 
   // 文件名合法性提示
@@ -498,12 +502,15 @@ function update() {
 
 /**
  * 给一个模态框接上开关：打开时锁滚动并把焦点移进面板，关闭后焦点还给触发按钮。
- * Esc / 点遮罩 / 点任何 [data-modal-close] 都能关。
- * @returns {() => void} 打开它的函数（自动弹出引导提示时会用到）
+ * Esc / 点遮罩 / 点任何 [data-modal-close] 都能关；Esc 只关最上面那层
+ * （步骤 2 里能再打开「全部字段说明」，这时 Esc 应该先关字段说明）。
+ *
+ * @param {string} modalId
+ * @param {string} [openBtnId] 可选的触发按钮
+ * @returns {{ open: () => void, close: () => void }}
  */
 function setupModal(modalId, openBtnId) {
   const modal = $(modalId);
-  const btn = $(openBtnId);
   let lastFocus = null;
   const open = () => {
     lastFocus = document.activeElement;
@@ -513,17 +520,32 @@ function setupModal(modalId, openBtnId) {
   };
   const close = () => {
     modal.hidden = true;
-    document.documentElement.style.overflow = '';
+    // 还有别的模态框开着就保持滚动锁
+    if (![...document.querySelectorAll('.ed-modal')].some((m) => !m.hidden)) {
+      document.documentElement.style.overflow = '';
+    }
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   };
-  btn.addEventListener('click', open);
+  const btn = openBtnId ? $(openBtnId) : null;
+  if (btn) btn.addEventListener('click', open);
   modal.addEventListener('click', (e) => {
     if (e.target.closest('[data-modal-close]')) close();
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !modal.hidden) close();
+    if (e.key !== 'Escape' || modal.hidden) return;
+    const openModals = [...document.querySelectorAll('.ed-modal')].filter((m) => !m.hidden);
+    if (openModals[openModals.length - 1] !== modal) return; // 只关最上层
+    close();
   });
-  return open;
+  return { open, close };
+}
+
+/** 引导走完（或打开了已有文件）：切到编辑区 */
+function startEditing() {
+  $('start-screen').hidden = true;
+  $('editor-main').hidden = false;
+  update();
+  $('body').focus();
 }
 
 function escapeHtml(s) {
@@ -588,8 +610,8 @@ function openFile(file) {
     $('slug').value = state.values.slug || '';
     $('date').value = state.values.date || '';
     renderFields();
-    update();
-    toast(`已载入 ${file.name}（类型：${KINDS[kind].label.split('（')[0]}），不对可在上方切换`);
+    startEditing();
+    toast(`已载入 ${file.name}（类型：${KINDS[kind].label.split('（')[0]}），不对可点「重新设置」切换`);
   };
   reader.readAsText(file);
 }
@@ -667,6 +689,7 @@ function boot() {
   );
 
   $('btn-open').addEventListener('click', () => $('file-input').click());
+  $('btn-open-top').addEventListener('click', () => $('file-input').click());
   $('file-input').addEventListener('change', (e) => {
     const f = e.target.files && e.target.files[0];
     if (f) openFile(f);
@@ -692,18 +715,28 @@ function boot() {
     root.setAttribute('data-bs-theme', root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark');
   });
 
-  // 模态框：「怎么用」和「查看全部字段说明」共用一套开关
-  const openGuide = setupModal('guide-modal', 'btn-guide');
+  // 模态框：新建引导的两步、输出、怎么用、字段说明，共用一套开关
+  const kindModal = setupModal('kind-modal', 'btn-new'); // 开始页「新建文件」
+  const metaModal = setupModal('meta-modal');
+  const outputModal = setupModal('output-modal', 'btn-output');
+  setupModal('guide-modal', 'btn-guide');
   setupModal('fields-modal', 'btn-fields');
-  // 第一次打开时自动弹一次，之后靠顶部按钮
-  try {
-    if (!localStorage.getItem('ed-guide-seen')) {
-      openGuide();
-      localStorage.setItem('ed-guide-seen', '1');
-    }
-  } catch {
-    /* 隐私模式下 localStorage 不可用，不自动弹 */
-  }
+
+  // 引导流程：① 类型与存放位置 → ② 头部信息 → 写正文
+  $('kind-next').addEventListener('click', () => {
+    kindModal.close();
+    metaModal.open();
+  });
+  $('meta-prev').addEventListener('click', () => {
+    metaModal.close();
+    kindModal.open();
+  });
+  $('meta-done').addEventListener('click', () => {
+    metaModal.close();
+    startEditing();
+  });
+  // 编辑中想改类型/路径
+  $('btn-resetup').addEventListener('click', () => kindModal.open());
 
 }
 

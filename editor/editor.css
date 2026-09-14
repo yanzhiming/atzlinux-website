@@ -32,6 +32,124 @@ body {
   --bs-btn-hover-color: #fff;
 }
 
+/* ---------- 开始页：新建 / 打开 ---------- */
+.ed-start {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1rem 4rem;
+}
+.ed-start-card {
+  width: min(720px, 100%);
+  text-align: center;
+}
+.ed-start-icon {
+  font-size: 2.6rem;
+  color: var(--bs-primary);
+  margin-bottom: 0.6rem;
+}
+.ed-start-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  margin-bottom: 0.5rem;
+}
+.ed-start-desc {
+  color: var(--bs-secondary-color);
+  line-height: 1.9;
+  margin-bottom: 1.75rem;
+}
+.ed-start-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+.ed-start-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--atz-surface-border);
+  border-radius: 0.75rem;
+  background: var(--atz-surface);
+  color: var(--bs-body-color);
+  text-align: left;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+.ed-start-btn > i {
+  font-size: 1.4rem;
+  color: var(--bs-primary);
+}
+.ed-start-btn strong {
+  font-size: 1rem;
+}
+.ed-start-btn small {
+  color: var(--bs-secondary-color);
+  line-height: 1.65;
+}
+.ed-start-btn:hover {
+  border-color: rgba(var(--bs-primary-rgb), 0.5);
+  box-shadow: 0 0.5rem 1.4rem rgba(var(--bs-primary-rgb), 0.12);
+  transform: translateY(-2px);
+}
+.ed-start-btn.is-primary {
+  border-color: rgba(var(--bs-primary-rgb), 0.45);
+  background: rgba(var(--bs-primary-rgb), 0.05);
+}
+.ed-start-tip {
+  margin-top: 1.5rem;
+  font-size: 0.82rem;
+  color: var(--bs-secondary-color);
+}
+
+/* ---------- 模态框标题里的步骤序号 ---------- */
+.ed-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.45rem;
+  height: 1.45rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: var(--bs-primary);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* ---------- 编辑区顶部的配置摘要 ---------- */
+.ed-summary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--atz-surface-border);
+  background: var(--bs-tertiary-bg);
+  border-radius: 0.55rem;
+}
+.ed-summary-main {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.ed-summary-kind {
+  flex: none;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--bs-primary);
+  background: rgba(var(--bs-primary-rgb), 0.1);
+  border-radius: 999px;
+  padding: 0.1rem 0.55rem;
+}
+.ed-summary code {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8rem;
+}
+
 /* ---------- 引导提示（模态框） ---------- */
 .ed-modal[hidden] {
   display: none;
