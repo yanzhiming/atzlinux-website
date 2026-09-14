@@ -3,15 +3,15 @@
  * 站点 Markdown 编辑器页面（/editor）。
  *
  * 页面结构：开始页（新建 / 打开）→ 两步引导模态框 → 写正文 + 实时预览 → 输出模态框。
- * 交互逻辑在 src/utils/editor.js（bootEditor），这里只负责视图与样式；
- * 逻辑按 id 取元素，所以模板里的 id 与那份文件里的引用要对应。
+ * 状态与行为全部来自 useEditor()（src/utils/editor.js），这里只负责渲染：
+ * 没有按 id 取元素，也没有手工绑 DOM 事件。
  *
- * 注意：这个页面不进主导航、不进 sitemap，robots.txt 里也 Disallow 了；
- * 它只是纯前端工具，写不了服务器上的文件。
+ * 注意：这个页面不进主导航、不进 sitemap，robots 也是 noindex；它只是纯前端工具，
+ * 写不了服务器上的文件。
  */
-import { onMounted } from 'vue';
+import { ref, watch, nextTick, onMounted, onBeforeUnmount } from 'vue';
 import { setPageMeta } from '../utils/seo.js';
-import { bootEditor } from '../utils/editor.js';
+import { useEditor } from '../utils/editor.js';
 
 setPageMeta({
   title: 'Markdown 编辑器',
@@ -20,223 +20,322 @@ setPageMeta({
   noindex: true, // 工具页：不进搜索引擎
 });
 
-onMounted(() => {
-  // 组件是同步引入的，mount 时 DOM 已就绪，直接接线
-  bootEditor();
-});
+const {
+  KINDS,
+  FA_ICONS,
+  SNIPPETS,
+  CHEATS,
+  kind,
+  values,
+  body,
+  started,
+  meta,
+  dir,
+  route,
+  fullPath,
+  fieldList,
+  optionalList,
+  fullText,
+  previewHtml,
+  charCount,
+  slugInvalid,
+  fieldRef,
+  categoryOptions,
+  toastMsg,
+  toastError,
+  copiedKey,
+  imgUrl,
+  imageInfo,
+  isOpen,
+  openModal,
+  closeModal,
+  startNew,
+  kindNext,
+  metaPrev,
+  metaDone,
+  reopenSetup,
+  onKindChange,
+  loadFile,
+  insertSnippet,
+  copy,
+  copyField,
+  downloadFile,
+  saveAs,
+  calcImage,
+  FOLLOW_UP_COMMAND,
+} = useEditor();
+
+/** 模态框打开顺序：最后一个是「最上层」，Esc 与焦点都按它来 */
+const MODAL_ORDER = ['kind', 'meta', 'output', 'guide', 'fields'];
+
+const fileInput = ref(null);
+const bodyEl = ref(null);
+
+/** 各模态框的面板元素，打开后把焦点移进去 */
+const panels = {};
+const setPanel = (id) => (el) => {
+  panels[id] = el;
+};
+
+const triggerOpen = () => fileInput.value?.click();
+
+function onFileChange(e) {
+  loadFile(e.target.files?.[0]);
+  e.target.value = '';
+}
+
+const insert = (s) => insertSnippet(s, bodyEl.value);
+
+function onKeydown(e) {
+  if (e.key !== 'Escape') return;
+  // 只关最上面那层（步骤 2 里能再开「全部字段说明」）
+  const open = MODAL_ORDER.filter(isOpen);
+  if (open.length) closeModal(open[open.length - 1]);
+}
+
+onMounted(() => document.addEventListener('keydown', onKeydown));
+onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown));
+
+// 新开一层时把焦点移进面板
+watch(
+  () => MODAL_ORDER.filter(isOpen).join(),
+  async (now, before) => {
+    if (now.length <= (before || '').length) return;
+    const top = MODAL_ORDER.filter(isOpen).pop();
+    if (!top) return;
+    await nextTick();
+    panels[top]?.focus();
+  },
+);
 </script>
 
 <template>
+  <div class="container-fluid py-4">
+    <input ref="fileInput" type="file" accept=".md,.markdown,text/markdown" hidden @change="onFileChange" />
 
+    <!-- ===== 开始页：新建文件 / 打开文件 ===== -->
+    <section v-if="!started" class="ed-start">
+      <div class="ed-start-card">
+        <i class="fa-solid fa-file-pen ed-start-icon" aria-hidden="true"></i>
+        <h1 class="ed-start-title">站点 Markdown 编辑器</h1>
+        <p class="ed-start-desc">
+          写 <code>content/</code> 下的文章与站点内容。右侧预览用的是站点自己的渲染管线，
+          提示块、折叠区、代码块工具条都是线上真实效果。
+        </p>
 
-    <input type="file" id="file-input" accept=".md,.markdown,text/markdown" hidden />
+        <div class="ed-start-actions">
+          <button type="button" class="ed-start-btn is-primary" @click="startNew">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i>
+            <strong>新建文件</strong>
+            <small>三步引导：① 内容类型与存放位置 → ② 头部信息 → ③ 写正文并输出</small>
+          </button>
+          <button type="button" class="ed-start-btn" @click="triggerOpen">
+            <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
+            <strong>打开文件</strong>
+            <small>读入一个已有的 <code>.md</code>，自动识别类型并回填头部信息</small>
+          </button>
+        </div>
 
-    <div class="container-fluid py-4">
-      <!-- 页面工具条：原来在编辑器自己的顶栏上，现在站点导航栏负责导航，这里只留操作 -->
-      <div class="ed-actions">
-        <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-guide">
-          <i class="fa-regular fa-circle-question me-1"></i>怎么用
-        </button>
-        <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-open-top">
-          <i class="fa-regular fa-folder-open me-1"></i>打开
-        </button>
-        <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-theme" title="切换预览明暗主题">
-          <i class="fa-solid fa-circle-half-stroke"></i>
-        </button>
+        <div class="ed-start-tip">
+          不知道从哪下手？
+          <button type="button" class="ed-link" @click="openModal('guide')">看看「怎么用」</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 编辑区 ===== -->
+    <div v-else class="row g-3">
+      <div class="col-12 col-xl-6">
+        <!-- 已选配置摘要，随时可以重新设置 -->
+        <div class="ed-summary mb-3">
+          <div class="ed-summary-main">
+            <span class="ed-summary-kind">{{ meta.short }}</span>
+            <code>{{ fullPath }}</code>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-secondary flex-none" @click="reopenSetup">
+            <i class="fa-solid fa-sliders me-1"></i>重新设置
+          </button>
+        </div>
+
+        <section class="card">
+          <div class="card-body">
+            <h2 class="ed-h">3. 正文</h2>
+            <div class="ed-toolbar">
+              <button
+                v-for="(s, i) in SNIPPETS"
+                :key="i"
+                type="button"
+                class="btn btn-sm btn-outline-secondary"
+                :title="s.hint || s.label"
+                @click="insert(s)"
+              >
+                <i :class="s.icon" aria-hidden="true"></i>
+                <span class="d-none d-md-inline ms-1">{{ s.label }}</span>
+              </button>
+            </div>
+            <textarea
+              ref="bodyEl"
+              v-model="body"
+              class="form-control ed-body"
+              rows="20"
+              spellcheck="false"
+              placeholder="正文从二级标题开始（页面标题由 title 自动渲染，正文不要再写一遍大标题）"
+            ></textarea>
+            <div class="d-flex align-items-center gap-2 mt-2">
+              <span class="ed-count text-secondary small">{{ charCount }}</span>
+              <button type="button" class="btn btn-sm btn-primary ms-auto" @click="openModal('output')">
+                <i class="fa-solid fa-arrow-right-from-bracket me-1"></i>输出…
+              </button>
+            </div>
+          </div>
+        </section>
       </div>
 
-      <!-- ===== 开始页：新建文件 / 打开文件 ===== -->
-      <section class="ed-start" id="start-screen">
-        <div class="ed-start-card">
-          <i class="fa-solid fa-file-pen ed-start-icon" aria-hidden="true"></i>
-          <h1 class="ed-start-title">站点 Markdown 编辑器</h1>
-          <p class="ed-start-desc">
-            写 <code>content/</code> 下的文章与站点内容。右侧预览用的是站点自己的渲染管线，
-            提示块、折叠区、代码块工具条都是线上真实效果。
-          </p>
-
-          <div class="ed-start-actions">
-            <button type="button" class="ed-start-btn is-primary" id="btn-new">
-              <i class="fa-solid fa-plus" aria-hidden="true"></i>
-              <strong>新建文件</strong>
-              <small>三步引导：① 内容类型与存放位置 → ② 头部信息 → ③ 写正文并输出</small>
-            </button>
-            <button type="button" class="ed-start-btn" id="btn-open">
-              <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
-              <strong>打开文件</strong>
-              <small>读入一个已有的 <code>.md</code>，自动识别类型并回填头部信息</small>
-            </button>
-          </div>
-
-          <div class="ed-start-tip">不知道从哪下手？先点右上角「怎么用」看一眼说明</div>
-        </div>
-      </section>
-
-      <!-- ===== 编辑区：新建走完引导、或打开文件后出现 ===== -->
-      <div class="row g-3" id="editor-main" hidden>
-        <div class="col-12 col-xl-6">
-          <!-- 已选配置摘要，随时可以重新设置 -->
-          <div class="ed-summary mb-3">
-            <div class="ed-summary-main">
-              <span class="ed-summary-kind" id="sum-kind">普通页面</span>
-              <code id="sum-path">content/docs/&lt;slug&gt;.md</code>
-            </div>
-            <button type="button" class="btn btn-sm btn-outline-secondary flex-none" id="btn-resetup">
-              <i class="fa-solid fa-sliders me-1"></i>重新设置
-            </button>
-          </div>
-
-          <section class="card">
+      <!-- 右：预览独立成一块，共用视口高度，内容超出时自己出滚动条 -->
+      <div class="col-12 col-xl-6">
+        <div class="ed-side">
+          <section class="card ed-side-main">
             <div class="card-body">
-              <h2 class="ed-h">3. 正文</h2>
-              <div class="ed-toolbar" id="toolbar"></div>
-              <textarea
-                class="form-control ed-body"
-                id="body"
-                rows="20"
-                spellcheck="false"
-                placeholder="正文从二级标题开始（页面标题由 title 自动渲染，正文不要再写一遍大标题）"
-              ></textarea>
-              <div class="d-flex align-items-center gap-2 mt-2">
-                <span class="ed-count text-secondary small" id="count"></span>
-                <button type="button" class="btn btn-sm btn-primary ms-auto" id="btn-output">
-                  <i class="fa-solid fa-arrow-right-from-bracket me-1"></i>输出…
-                </button>
+              <h2 class="ed-h">
+                预览
+                <span class="text-secondary small fw-normal">与线上渲染一致</span>
+                <div class="ms-auto d-flex gap-2">
+                  <button type="button" class="btn btn-sm btn-outline-secondary" @click="openModal('guide')">
+                    <i class="fa-regular fa-circle-question me-1"></i>怎么用
+                  </button>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" @click="triggerOpen">
+                    <i class="fa-regular fa-folder-open me-1"></i>打开
+                  </button>
+                </div>
+              </h2>
+              <div class="ed-preview-wrap">
+                <article class="markdown-body" v-html="previewHtml"></article>
               </div>
             </div>
           </section>
-        </div>
 
-        <!-- 右：预览独立成一块，共用视口高度，内容超出时自己出滚动条 -->
-        <div class="col-12 col-xl-6">
-          <div class="ed-side">
-            <section class="card ed-side-main">
-              <div class="card-body">
-                <h2 class="ed-h">
-                  预览
-                  <span class="text-secondary small fw-normal ms-2">与线上渲染一致</span>
-                </h2>
-                <div class="ed-preview-wrap">
-                  <article class="markdown-body" id="preview"></article>
+          <section class="card ed-side-aux">
+            <details>
+              <summary><i class="fa-regular fa-image me-2"></i>图片助手</summary>
+              <div class="card-body pt-2">
+                <p class="text-secondary small mb-2">
+                  正文图片一律用本地路径。把外链粘进来，这里会算出本地路径，并给出下载命令 ——
+                  下载到 <code>public/images/</code> 下的对应目录后，正文里引用 <code>/images/…</code> 即可。
+                </p>
+                <div class="input-group input-group-sm mb-2">
+                  <span class="input-group-text">外链</span>
+                  <input
+                    v-model="imgUrl"
+                    type="url"
+                    class="form-control"
+                    placeholder="https://cdn.example.com/pics/a.png"
+                    @keydown.enter="calcImage"
+                  />
+                  <button class="btn btn-outline-secondary" type="button" @click="calcImage">算路径</button>
+                </div>
+                <div v-if="imageInfo">
+                  <div
+                    v-for="row in [
+                      { k: 'img-file', label: '存放位置', v: imageInfo.file },
+                      { k: 'img-ref', label: '正文引用', v: imageInfo.ref },
+                      { k: 'img-cmd', label: '下载命令', v: imageInfo.cmd },
+                    ]"
+                    :key="row.k"
+                    class="ed-path-row"
+                  >
+                    <span class="ed-path-label">{{ row.label }}</span>
+                    <code>{{ row.v }}</code>
+                    <button type="button" class="ed-copy" title="复制" @click="copyField(row.k, row.v)">
+                      <i :class="copiedKey === row.k ? 'fa-solid fa-check text-success' : 'fa-regular fa-copy'"></i>
+                    </button>
+                  </div>
                 </div>
               </div>
-            </section>
+            </details>
+          </section>
 
-            <section class="card ed-side-aux">
-              <details>
-                <summary><i class="fa-regular fa-image me-2"></i>图片助手</summary>
-                <div class="card-body pt-2">
-                  <p class="text-secondary small mb-2">
-                    正文图片一律用本地路径。把外链粘进来，这里会算出本地路径，并给出下载命令 ——
-                    下载到 <code>public/images/</code> 下的对应目录后，正文里引用 <code>/images/…</code> 即可。
-                  </p>
-                  <div class="input-group input-group-sm mb-2">
-                    <span class="input-group-text">外链</span>
-                    <input type="url" class="form-control" id="img-url" placeholder="https://cdn.example.com/pics/a.png" />
-                    <button class="btn btn-outline-secondary" type="button" id="btn-img">算路径</button>
-                  </div>
-                  <div class="ed-img-out d-none" id="img-out">
-                    <div class="ed-path-row">
-                      <span class="ed-path-label">存放位置</span>
-                      <code id="img-file"></code>
-                      <button type="button" class="ed-copy" data-copy="img-file" title="复制">
-                        <i class="fa-regular fa-copy"></i>
-                      </button>
-                    </div>
-                    <div class="ed-path-row">
-                      <span class="ed-path-label">正文引用</span>
-                      <code id="img-ref"></code>
-                      <button type="button" class="ed-copy" data-copy="img-ref" title="复制">
-                        <i class="fa-regular fa-copy"></i>
-                      </button>
-                    </div>
-                    <div class="ed-path-row">
-                      <span class="ed-path-label">下载命令</span>
-                      <code id="img-cmd"></code>
-                      <button type="button" class="ed-copy" data-copy="img-cmd" title="复制">
-                        <i class="fa-regular fa-copy"></i>
-                      </button>
-                    </div>
-                  </div>
+          <section class="card ed-side-aux">
+            <details>
+              <summary><i class="fa-solid fa-book me-2"></i>站点支持的写法</summary>
+              <div class="card-body pt-2">
+                <div v-for="([name, code], i) in CHEATS" :key="i" class="ed-cheat">
+                  <span>{{ name }}</span>
+                  <code>{{ code }}</code>
+                  <button type="button" class="ed-copy" title="复制" @click="copy(code)">
+                    <i class="fa-regular fa-copy"></i>
+                  </button>
                 </div>
-              </details>
-            </section>
-
-            <section class="card ed-side-aux">
-              <details>
-                <summary><i class="fa-solid fa-book me-2"></i>站点支持的写法</summary>
-                <div class="card-body pt-2">
-                  <div class="ed-cheats" id="cheats"></div>
-                </div>
-              </details>
-            </section>
-          </div>
+              </div>
+            </details>
+          </section>
         </div>
       </div>
     </div>
 
     <!-- ===== 引导第 1 步：内容类型与存放位置 ===== -->
-    <div class="ed-modal" id="kind-modal" hidden>
-      <div class="ed-modal-backdrop" data-modal-close></div>
-      <div class="ed-modal-panel" role="dialog" aria-modal="true" aria-labelledby="kind-title" tabindex="-1">
+    <div v-if="isOpen('kind')" class="ed-modal">
+      <div class="ed-modal-backdrop" @click="closeModal('kind')"></div>
+      <div :ref="setPanel('kind')" class="ed-modal-panel" role="dialog" aria-modal="true" tabindex="-1">
         <header class="ed-modal-head">
-          <strong id="kind-title"><span class="ed-step">1</span>内容类型与存放位置</strong>
-          <button type="button" class="btn-close" aria-label="关闭" data-modal-close></button>
+          <strong><span class="ed-step">1</span>内容类型与存放位置</strong>
+          <button type="button" class="btn-close" aria-label="关闭" @click="closeModal('kind')"></button>
         </header>
         <div class="ed-modal-body">
           <div class="row g-2 align-items-end">
             <div class="col-sm-6">
-              <label class="form-label" for="kind">内容类型</label>
-              <select class="form-select" id="kind"></select>
+              <label class="form-label" for="ed-kind">内容类型</label>
+              <select id="ed-kind" v-model="kind" class="form-select" @change="onKindChange">
+                <option v-for="(v, k) in KINDS" :key="k" :value="k">{{ v.label }}</option>
+              </select>
             </div>
-            <div class="col-sm-6" id="slug-wrap">
-              <label class="form-label" for="slug">
+            <div v-if="!meta.fixed && kind !== 'news'" class="col-sm-6">
+              <label class="form-label" for="ed-slug">
                 文件名（slug）
-                <span class="ed-help" title="文件名就是 URL 末段：content/faq/no-wifi.md → /faq/no-wifi。只能用英文小写字母、数字和连字符。">
+                <span
+                  class="ed-help"
+                  title="文件名就是 URL 末段：content/faq/no-wifi.md → /faq/no-wifi。只能用英文小写字母、数字和连字符。"
+                >
                   <i class="fa-regular fa-circle-question"></i>
                 </span>
               </label>
-              <input type="text" class="form-control" id="slug" placeholder="例如 makeusb" autocomplete="off" />
+              <input id="ed-slug" v-model="values.slug" class="form-control" placeholder="例如 makeusb" autocomplete="off" />
             </div>
-            <div class="col-sm-6 d-none" id="date-wrap">
-              <label class="form-label" for="date">
+            <div v-if="kind === 'news'" class="col-sm-6">
+              <label class="form-label" for="ed-date">
                 发布日期
                 <span class="ed-help" title="新闻文件名必须是 8 位日期：content/news/2026/20260822.md">
                   <i class="fa-regular fa-circle-question"></i>
                 </span>
               </label>
-              <input type="date" class="form-control" id="date" />
+              <input id="ed-date" v-model="values.date" type="date" class="form-control" />
             </div>
           </div>
 
-          <div class="ed-path mt-3" id="path-box">
-            <div class="ed-path-row">
-              <span class="ed-path-label">存放目录</span>
-              <code id="out-dir">content/docs/</code>
-              <button type="button" class="ed-copy" data-copy="out-dir" title="复制目录">
-                <i class="fa-regular fa-copy"></i>
+          <div class="ed-path mt-3">
+            <div
+              v-for="row in [
+                { k: 'dir', label: '存放目录', v: dir },
+                { k: 'path', label: '完整路径', v: fullPath },
+                { k: 'route', label: '访问地址', v: route },
+              ]"
+              :key="row.k"
+              class="ed-path-row"
+            >
+              <span class="ed-path-label">{{ row.label }}</span>
+              <code>{{ row.v }}</code>
+              <button type="button" class="ed-copy" title="复制" @click="copyField(row.k, row.v)">
+                <i :class="copiedKey === row.k ? 'fa-solid fa-check text-success' : 'fa-regular fa-copy'"></i>
               </button>
             </div>
-            <div class="ed-path-row">
-              <span class="ed-path-label">完整路径</span>
-              <code id="out-path">content/docs/&lt;slug&gt;.md</code>
-              <button type="button" class="ed-copy" data-copy="out-path" title="复制路径">
-                <i class="fa-regular fa-copy"></i>
-              </button>
+            <div class="ed-path-hint"><i class="fa-regular fa-lightbulb me-1"></i>{{ meta.hint }}</div>
+            <div v-if="slugInvalid" class="ed-warn">
+              文件名建议只用小写字母、数字和连字符（例如 makeusb、no-wifi），中文和空格会让 URL 变得难用。
             </div>
-            <div class="ed-path-row">
-              <span class="ed-path-label">访问地址</span>
-              <code id="out-route">/&lt;slug&gt;</code>
-              <button type="button" class="ed-copy" data-copy="out-route" title="复制地址">
-                <i class="fa-regular fa-copy"></i>
-              </button>
-            </div>
-            <div class="ed-path-hint" id="out-hint"></div>
           </div>
         </div>
         <footer class="ed-modal-foot">
           <span class="text-secondary small me-auto">决定文件放哪个目录、需要哪些头部字段</span>
-          <button type="button" class="btn btn-sm btn-primary" id="kind-next">
+          <button type="button" class="btn btn-sm btn-primary" @click="kindNext">
             下一步：头部信息<i class="fa-solid fa-arrow-right ms-1"></i>
           </button>
         </footer>
@@ -244,79 +343,155 @@ onMounted(() => {
     </div>
 
     <!-- ===== 引导第 2 步：头部信息 ===== -->
-    <div class="ed-modal" id="meta-modal" hidden>
-      <div class="ed-modal-backdrop" data-modal-close></div>
-      <div class="ed-modal-panel" role="dialog" aria-modal="true" aria-labelledby="meta-title" tabindex="-1">
+    <div v-if="isOpen('meta')" class="ed-modal">
+      <div class="ed-modal-backdrop" @click="closeModal('meta')"></div>
+      <div :ref="setPanel('meta')" class="ed-modal-panel" role="dialog" aria-modal="true" tabindex="-1">
         <header class="ed-modal-head">
-          <strong id="meta-title"><span class="ed-step">2</span>头部信息（frontmatter）</strong>
-          <button type="button" class="btn-close" aria-label="关闭" data-modal-close></button>
+          <strong><span class="ed-step">2</span>头部信息（frontmatter）</strong>
+          <button type="button" class="btn-close" aria-label="关闭" @click="closeModal('meta')"></button>
         </header>
         <div class="ed-modal-body">
-          <div id="fields"></div>
+          <div v-for="f in fieldList" :key="f.name" class="mb-2">
+            <label class="form-label mb-1">
+              {{ f.label }}
+              <span v-if="f.required" class="ed-req">必填</span>
+              <span v-if="f.hint" class="ed-help" :title="f.hint"><i class="fa-regular fa-circle-question"></i></span>
+            </label>
+
+            <textarea
+              v-if="f.type === 'textarea'"
+              v-model="values[f.name]"
+              class="form-control form-control-sm"
+              rows="2"
+            ></textarea>
+
+            <select v-else-if="f.type === 'select'" v-model="values[f.name]" class="form-select form-select-sm">
+              <option v-for="o in f.options" :key="o" :value="o">{{ o }}</option>
+            </select>
+
+            <template v-else-if="f.type === 'combo'">
+              <input v-model="values[f.name]" class="form-control form-control-sm" :list="`cat-${f.name}`" />
+              <datalist :id="`cat-${f.name}`">
+                <option v-for="o in categoryOptions" :key="o" :value="o"></option>
+              </datalist>
+            </template>
+
+            <div v-else-if="f.type === 'icon'" class="input-group input-group-sm">
+              <span class="input-group-text"><i :class="values[f.name] || 'fa-solid fa-file'"></i></span>
+              <input v-model="values[f.name]" class="form-control" :list="`icon-${f.name}`" />
+              <datalist :id="`icon-${f.name}`">
+                <option v-for="o in FA_ICONS" :key="o" :value="o"></option>
+              </datalist>
+            </div>
+
+            <select v-else-if="f.type === 'bool'" v-model="values[f.name]" class="form-select form-select-sm">
+              <option value="">默认（显示）</option>
+              <option value="false">关闭</option>
+            </select>
+
+            <input
+              v-else-if="f.type === 'number'"
+              v-model="values[f.name]"
+              type="number"
+              class="form-control form-control-sm"
+            />
+            <input v-else v-model="values[f.name]" class="form-control form-control-sm" />
+
+            <div v-if="f.hint" class="form-text">{{ f.hint }}</div>
+          </div>
+
+          <details v-if="optionalList.length" class="ed-optional">
+            <summary>可选字段（{{ optionalList.map((f) => f.label).join('、') }}）</summary>
+            <div class="pt-2">
+              <div v-for="f in optionalList" :key="f.name" class="mb-2">
+                <label class="form-label mb-1">
+                  {{ f.label }}
+                  <span v-if="f.hint" class="ed-help" :title="f.hint">
+                    <i class="fa-regular fa-circle-question"></i>
+                  </span>
+                </label>
+                <select v-if="f.type === 'bool'" v-model="values[f.name]" class="form-select form-select-sm">
+                  <option value="">默认（显示）</option>
+                  <option value="false">关闭</option>
+                </select>
+                <input
+                  v-else
+                  v-model="values[f.name]"
+                  :type="f.type === 'number' ? 'number' : 'text'"
+                  class="form-control form-control-sm"
+                />
+                <div v-if="f.hint" class="form-text">{{ f.hint }}</div>
+              </div>
+            </div>
+          </details>
         </div>
         <footer class="ed-modal-foot">
-          <button type="button" class="btn btn-sm btn-outline-secondary me-auto" id="meta-prev">
+          <button type="button" class="btn btn-sm btn-outline-secondary me-auto" @click="metaPrev">
             <i class="fa-solid fa-arrow-left me-1"></i>上一步
           </button>
-          <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-fields">
+          <button type="button" class="btn btn-sm btn-outline-secondary" @click="openModal('fields')">
             <i class="fa-regular fa-rectangle-list me-1"></i>全部字段说明
           </button>
-          <button type="button" class="btn btn-sm btn-primary" id="meta-done">
+          <button type="button" class="btn btn-sm btn-primary" @click="metaDone">
             开始写正文<i class="fa-solid fa-arrow-right ms-1"></i>
           </button>
         </footer>
       </div>
     </div>
 
-    <!-- ===== 输出：正文编辑区最下方的「输出…」按钮打开 ===== -->
-    <div class="ed-modal" id="output-modal" hidden>
-      <div class="ed-modal-backdrop" data-modal-close></div>
-      <div class="ed-modal-panel" role="dialog" aria-modal="true" aria-labelledby="output-title" tabindex="-1">
+    <!-- ===== 输出 ===== -->
+    <div v-if="isOpen('output')" class="ed-modal">
+      <div class="ed-modal-backdrop" @click="closeModal('output')"></div>
+      <div :ref="setPanel('output')" class="ed-modal-panel" role="dialog" aria-modal="true" tabindex="-1">
         <header class="ed-modal-head">
-          <strong id="output-title"><i class="fa-solid fa-file-export me-2"></i>输出文件</strong>
-          <span class="badge text-bg-light ms-2" id="out-name">文件.md</span>
-          <button type="button" class="btn-close ms-auto" aria-label="关闭" data-modal-close></button>
+          <strong><i class="fa-solid fa-file-export me-2"></i>输出文件</strong>
+          <span class="badge text-bg-light ms-2">{{ fullPath.split('/').pop() }}</span>
+          <button type="button" class="btn-close ms-auto" aria-label="关闭" @click="closeModal('output')"></button>
         </header>
         <div class="ed-modal-body">
           <div class="ed-path mb-3">
             <div class="ed-path-row">
               <span class="ed-path-label">保存到</span>
-              <code id="out-path2"></code>
-              <button type="button" class="ed-copy" data-copy="out-path2" title="复制路径">
-                <i class="fa-regular fa-copy"></i>
+              <code>{{ fullPath }}</code>
+              <button type="button" class="ed-copy" title="复制路径" @click="copyField('out', fullPath)">
+                <i :class="copiedKey === 'out' ? 'fa-solid fa-check text-success' : 'fa-regular fa-copy'"></i>
               </button>
             </div>
           </div>
-          <pre class="ed-output"><code id="output"></code></pre>
+          <pre class="ed-output"><code>{{ fullText }}</code></pre>
         </div>
         <footer class="ed-modal-foot flex-wrap">
-          <button type="button" class="btn btn-sm btn-primary" id="btn-saveas">
+          <button type="button" class="btn btn-sm btn-primary" @click="saveAs">
             <i class="fa-solid fa-floppy-disk me-1"></i>另存为…
           </button>
-          <button type="button" class="btn btn-sm btn-outline-primary" id="btn-download">
+          <button type="button" class="btn btn-sm btn-outline-primary" @click="downloadFile">
             <i class="fa-solid fa-download me-1"></i>下载 .md
           </button>
-          <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-copy-all">
+          <button type="button" class="btn btn-sm btn-outline-secondary" @click="copy(fullText, '已复制完整文件')">
             <i class="fa-regular fa-copy me-1"></i>复制全文
           </button>
-          <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-copy-body">
+          <button type="button" class="btn btn-sm btn-outline-secondary" @click="copy(body, '已复制正文')">
             <i class="fa-regular fa-copy me-1"></i>只复制正文
           </button>
-          <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-copy-cmd">
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-secondary"
+            @click="copy(FOLLOW_UP_COMMAND, '已复制后续命令')"
+          >
             <i class="fa-solid fa-terminal me-1"></i>复制后续命令
           </button>
-          <button type="button" class="btn btn-sm btn-outline-secondary ms-auto" data-modal-close>关闭</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary ms-auto" @click="closeModal('output')">关闭</button>
         </footer>
       </div>
     </div>
 
     <!-- ===== 引导提示 ===== -->
-    <div class="ed-modal" id="guide-modal" hidden>
-      <div class="ed-modal-backdrop" data-modal-close></div>
-      <div class="ed-modal-panel" role="dialog" aria-modal="true" aria-labelledby="guide-title" tabindex="-1">
+    <div v-if="isOpen('guide')" class="ed-modal">
+      <div class="ed-modal-backdrop" @click="closeModal('guide')"></div>
+      <div :ref="setPanel('guide')" class="ed-modal-panel" role="dialog" aria-modal="true" tabindex="-1">
         <header class="ed-modal-head">
-          <strong id="guide-title"><i class="fa-solid fa-compass me-2"></i>怎么用这个编辑器</strong>
-          <button type="button" class="btn-close" aria-label="关闭" data-modal-close></button>
+          <strong><i class="fa-solid fa-compass me-2"></i>怎么用这个编辑器</strong>
+          <button type="button" class="btn-close" aria-label="关闭" @click="closeModal('guide')"></button>
         </header>
         <div class="ed-modal-body">
           <ol class="ed-guide-steps">
@@ -334,7 +509,7 @@ onMounted(() => {
               可以复制、下载 <code>.md</code>，或「另存为」直接存进仓库对应目录（Chrome / Edge 可以选目录）。
             </li>
             <li>
-              <strong>打开文件</strong> —— 开始页的「打开文件」读入一个已有的 <code>.md</code>，
+              <strong>打开文件</strong> —— 预览标题右边的「打开」读入一个已有的 <code>.md</code>，
               解析 frontmatter 回填表单，改完直接输出覆盖。编辑中也可以点顶部「重新设置」回到第 ① 步。
             </li>
           </ol>
@@ -348,52 +523,65 @@ onMounted(() => {
             </li>
             <li>文件名只用<strong>英文小写字母、数字、连字符</strong>，它同时就是 URL 末段。</li>
             <li>
-              图片一律自托管：用右下角「图片助手」算出 <code>public/images/&lt;host&gt;/&lt;路径&gt;</code>
+              图片一律自托管：用「图片助手」算出 <code>public/images/&lt;host&gt;/&lt;路径&gt;</code>
               与正文引用路径。
             </li>
             <li>存好后跑一次 <code>npm run build</code> 看效果；要发布就点「复制后续命令」。</li>
           </ul>
         </div>
         <footer class="ed-modal-foot">
-          <span class="text-secondary small me-auto">随时可点顶部「怎么用」重新打开</span>
-          <button type="button" class="btn btn-sm btn-primary" data-modal-close>知道了</button>
+          <span class="text-secondary small me-auto">随时可点预览标题右边的「怎么用」重新打开</span>
+          <button type="button" class="btn btn-sm btn-primary" @click="closeModal('guide')">知道了</button>
         </footer>
       </div>
     </div>
 
     <!-- ===== 全部字段说明 ===== -->
-    <div class="ed-modal" id="fields-modal" hidden>
-      <div class="ed-modal-backdrop" data-modal-close></div>
-      <div class="ed-modal-panel" role="dialog" aria-modal="true" aria-labelledby="fields-title" tabindex="-1">
+    <div v-if="isOpen('fields')" class="ed-modal">
+      <div class="ed-modal-backdrop" @click="closeModal('fields')"></div>
+      <div :ref="setPanel('fields')" class="ed-modal-panel" role="dialog" aria-modal="true" tabindex="-1">
         <header class="ed-modal-head">
-          <strong id="fields-title"><i class="fa-regular fa-rectangle-list me-2"></i>frontmatter 字段一览</strong>
-          <button type="button" class="btn-close" aria-label="关闭" data-modal-close></button>
+          <strong><i class="fa-regular fa-rectangle-list me-2"></i>frontmatter 字段一览</strong>
+          <button type="button" class="btn-close" aria-label="关闭" @click="closeModal('fields')"></button>
         </header>
         <div class="ed-modal-body">
-          <div id="fields-ref"></div>
+          <table class="table table-sm ed-ref-table mb-0">
+            <thead>
+              <tr>
+                <th>字段</th>
+                <th>必填</th>
+                <th>作用</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="r in fieldRef" :key="r.name">
+                <td><code>{{ r.name }}</code></td>
+                <td>{{ r.required ? '✅' : '' }}</td>
+                <td>{{ r.hint }}</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
         <footer class="ed-modal-foot">
           <span class="text-secondary small me-auto">必填项没写，页面标题和描述会空着，也会影响搜索收录</span>
-          <button type="button" class="btn btn-sm btn-primary" data-modal-close>知道了</button>
+          <button type="button" class="btn btn-sm btn-primary" @click="closeModal('fields')">知道了</button>
         </footer>
       </div>
     </div>
 
-    <div class="ed-toast" id="toast" role="status" aria-live="polite"></div>
+    <div v-if="toastMsg" class="ed-toast" :class="{ 'is-error': toastError }" role="status" aria-live="polite">
+      {{ toastMsg }}
+    </div>
+  </div>
 </template>
 
 <style scoped>
-/**
- * 编辑器界面样式。预览区域复用站点样式（global.css），这里只写编辑器自身的框架部分，
- * 颜色一律走站点的 CSS 变量，明暗主题切换时跟着变。
- */
-
 /* ---------- 开始页：新建 / 打开 ---------- */
 .ed-start {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 3rem 1rem 4rem;
+  padding: 2.5rem 1rem 3.5rem;
 }
 .ed-start-card {
   width: min(720px, 100%);
@@ -456,6 +644,14 @@ onMounted(() => {
   font-size: 0.82rem;
   color: var(--bs-secondary-color);
 }
+.ed-link {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--bs-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 
 /* ---------- 模态框标题里的步骤序号 ---------- */
 .ed-step {
@@ -504,93 +700,6 @@ onMounted(() => {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 0.8rem;
-}
-
-/* ---------- 引导提示（模态框） ---------- */
-.ed-modal[hidden] {
-  display: none;
-}
-.ed-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 1090;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem;
-}
-.ed-modal-backdrop {
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.55);
-}
-.ed-modal-panel {
-  position: relative;
-  width: min(680px, 100%);
-  max-height: calc(100vh - 2rem);
-  display: flex;
-  flex-direction: column;
-  background: var(--atz-surface);
-  color: var(--bs-body-color);
-  border: 1px solid var(--atz-surface-border);
-  border-radius: 0.75rem;
-  overflow: hidden;
-  box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.35);
-}
-.ed-modal-head {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
-  background: var(--bs-tertiary-bg);
-  border-bottom: 1px solid var(--atz-surface-border);
-}
-.ed-modal-head strong {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-.ed-modal-body {
-  padding: 1rem 1.15rem 0.5rem;
-  overflow: auto;
-}
-.ed-modal-sub {
-  font-size: 0.85rem;
-  font-weight: 700;
-  margin: 1.1rem 0 0.3rem;
-  color: var(--bs-secondary-color);
-}
-.ed-modal-foot {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.65rem 1rem;
-  background: var(--bs-tertiary-bg);
-  border-top: 1px solid var(--atz-surface-border);
-}
-.ed-guide-steps {
-  margin: 0;
-  padding-left: 1.2rem;
-  font-size: 0.875rem;
-  line-height: 1.85;
-}
-.ed-guide-steps li {
-  margin-bottom: 0.35rem;
-}
-.ed-guide-steps code {
-  font-size: 0.85em;
-}
-.ed-guide-steps .fa-regular {
-  color: var(--bs-secondary-color);
-}
-
-/* ---------- 卡片与标题 ---------- */
-.ed-h {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.95rem;
-  font-weight: 700;
-  margin-bottom: 0.75rem;
 }
 
 /* ---------- 路径面板 ---------- */
@@ -681,6 +790,16 @@ onMounted(() => {
   white-space: nowrap;
 }
 
+/* ---------- 卡片标题 ---------- */
+.ed-h {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+
 /* ---------- 正文编辑器 ---------- */
 .ed-toolbar {
   display: flex;
@@ -700,7 +819,7 @@ onMounted(() => {
 
 /* ---------- 输出 ---------- */
 .ed-output {
-  max-height: 18rem;
+  max-height: 22rem;
   overflow: auto;
   margin: 0;
   background: var(--atz-code-block-bg);
@@ -709,6 +828,8 @@ onMounted(() => {
   padding: 0.75rem 0.9rem;
   font-size: 0.78rem;
   line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 .ed-output code {
   color: inherit;
@@ -805,32 +926,98 @@ onMounted(() => {
   white-space: nowrap;
 }
 
+/* ---------- 模态框 ---------- */
+.ed-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1090;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+.ed-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+}
+.ed-modal-panel {
+  position: relative;
+  width: min(680px, 100%);
+  max-height: calc(100vh - 2rem);
+  display: flex;
+  flex-direction: column;
+  background: var(--atz-surface);
+  color: var(--bs-body-color);
+  border: 1px solid var(--atz-surface-border);
+  border-radius: 0.75rem;
+  overflow: hidden;
+  box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.35);
+}
+.ed-modal-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--bs-tertiary-bg);
+  border-bottom: 1px solid var(--atz-surface-border);
+}
+.ed-modal-head strong {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.ed-modal-body {
+  padding: 1rem 1.15rem 0.5rem;
+  overflow: auto;
+}
+.ed-modal-sub {
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin: 1.1rem 0 0.3rem;
+  color: var(--bs-secondary-color);
+}
+.ed-modal-foot {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 1rem;
+  background: var(--bs-tertiary-bg);
+  border-top: 1px solid var(--atz-surface-border);
+}
+.ed-guide-steps {
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: 0.875rem;
+  line-height: 1.85;
+}
+.ed-guide-steps li {
+  margin-bottom: 0.35rem;
+}
+.ed-guide-steps code {
+  font-size: 0.85em;
+}
+.ed-guide-steps .fa-regular {
+  color: var(--bs-secondary-color);
+}
+
 /* ---------- 提示条 ---------- */
 .ed-toast {
   position: fixed;
   left: 50%;
   bottom: 1.5rem;
-  transform: translate(-50%, 1rem);
+  transform: translate(-50%, 0);
   z-index: 1080;
   padding: 0.45rem 1rem;
   border-radius: 999px;
   background: var(--bs-primary);
   color: #fff;
   font-size: 0.85rem;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.15s ease, transform 0.15s ease;
-}
-.ed-toast.show {
-  opacity: 1;
-  transform: translate(-50%, 0);
 }
 .ed-toast.is-error {
   background: #b02a37;
 }
 
-/* ---------- 窄屏 ---------- */
-/* 窄屏：两列堆叠，取消吸附与固定高度，预览给一个上限 */
+/* ---------- 窄屏：两列堆叠，取消吸附与固定高度 ---------- */
 @media (max-width: 1199.98px) {
   .ed-side {
     position: static;
@@ -839,14 +1026,5 @@ onMounted(() => {
   .ed-preview-wrap {
     max-height: 34rem;
   }
-}
-
-/* ---------- 页面工具条 ---------- */
-.ed-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  justify-content: flex-end;
-  margin-bottom: 0.75rem;
 }
 </style>
