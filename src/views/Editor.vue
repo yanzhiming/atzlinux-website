@@ -129,33 +129,36 @@ watch(
   <div class="ed-page">
     <input ref="fileInput" type="file" accept=".md,.markdown,text/markdown" hidden @change="onFileChange" />
 
-    <!-- ===== 左侧：站内内容（可展开收起） ===== -->
-    <div class="ed-shell" :class="{ 'is-collapsed': !sideOpen }">
-      <aside class="ed-siderail">
+    <!-- ===== 左侧：站内内容（悬浮抽屉，收起后不占编辑区空间） ===== -->
+    <div class="ed-shell">
+      <button v-if="!sideOpen" type="button" class="ed-side-tab" title="展开站内内容" @click="sideOpen = true">
+        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        <span>站内内容</span>
+      </button>
+      <aside class="ed-siderail" :class="{ 'is-open': sideOpen }">
         <div class="ed-siderail-head">
-          <i v-if="sideOpen" class="fa-solid fa-book-open" aria-hidden="true"></i>
-          <span v-if="sideOpen">站内内容</span>
-          <span v-if="sideOpen" class="ed-siderail-count">{{ siteFileCount }}</span>
+          <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+          <span>站内内容</span>
+          <span class="ed-siderail-count">{{ siteFileCount }}</span>
           <button
             type="button"
             class="ed-siderail-toggle"
-            :title="sideOpen ? '收起站内内容' : '展开站内内容'"
-            :aria-label="sideOpen ? '收起站内内容' : '展开站内内容'"
-            @click="sideOpen = !sideOpen"
+            title="收起站内内容"
+            aria-label="收起站内内容"
+            @click="sideOpen = false"
           >
-            <i class="fa-solid" :class="sideOpen ? 'fa-chevron-left' : 'fa-chevron-right'"></i>
+            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
           </button>
         </div>
 
         <input
-          v-if="sideOpen"
           v-model="siteQuery"
           type="search"
           class="form-control form-control-sm ed-siderail-search"
           placeholder="搜索标题或路径"
         />
 
-        <div v-if="sideOpen" class="ed-tree">
+        <div class="ed-tree">
           <button
             v-for="row in siteRows"
             :key="row.path"
@@ -1054,19 +1057,22 @@ watch(
   padding: 0;
 }
 
-/* ---------- 左侧：站内内容侧边栏 ----------
-   .ed-shell 是「侧边栏 + 主区」两列；收起时侧边栏缩成一条竖栏，只留展开按钮。 */
+/* ---------- 左侧：站内内容悬浮抽屉 ----------
+   侧边栏脱离布局流，浮在编辑区上面：展开时覆盖左侧一部分，
+   收起后完全移出画面，只在左边缘留一个把手，编辑区始终占满整宽。 */
 .ed-shell {
+  position: relative;
   flex: 1 1 auto;
   min-height: 0;
-  display: grid;
-  grid-template-columns: 15rem minmax(0, 1fr);
-  gap: 1rem;
-}
-.ed-shell.is-collapsed {
-  grid-template-columns: 2.25rem minmax(0, 1fr);
+  display: flex;
 }
 .ed-siderail {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 30;
+  width: 16rem;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -1074,6 +1080,43 @@ watch(
   border: 1px solid var(--atz-surface-border);
   border-radius: 0.55rem;
   background: var(--atz-surface);
+  box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.18);
+  /* 收起：移出画面并置为不可见。
+     只写 translate 不够 —— 侧边栏是相对 .ed-shell 定位的，而 .ed-shell 左边
+     还有页面内边距，负向平移后右边缘仍会停在视口内，露出一条。 */
+  transform: translateX(calc(-100% - 1rem));
+  visibility: hidden;
+  transition: transform 0.18s ease, visibility 0s linear 0.18s;
+}
+.ed-siderail.is-open {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.18s ease, visibility 0s;
+}
+/* 收起时贴在窗口左边缘的把手。
+   用 fixed 而不是 absolute：.ed-shell 左边还有页面内边距，
+   绝对定位会跟着内边距一起缩进去，看着就没贴边。 */
+.ed-side-tab {
+  position: fixed;
+  top: calc(var(--nav-h, 68px) + 0.75rem);
+  left: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.5rem 0.4rem 0.4rem;
+  border: 1px solid var(--atz-surface-border);
+  border-left: 0;
+  border-radius: 0 0.5rem 0.5rem 0;
+  background: var(--bs-tertiary-bg);
+  color: var(--bs-secondary-color);
+  font-size: 0.78rem;
+  writing-mode: vertical-rl;
+  line-height: 1;
+}
+.ed-side-tab:hover {
+  color: var(--bs-primary);
+  border-color: rgba(var(--bs-primary-rgb), 0.5);
 }
 .ed-siderail-head {
   display: flex;
@@ -1084,11 +1127,6 @@ watch(
   border-bottom: 1px solid var(--atz-surface-border);
   font-size: 0.85rem;
   font-weight: 600;
-}
-.is-collapsed .ed-siderail-head {
-  border-bottom: 0;
-  justify-content: center;
-  padding: 0.5rem 0;
 }
 .ed-siderail-count {
   font-size: 0.7rem;
@@ -1108,15 +1146,14 @@ watch(
 .ed-siderail-toggle:hover {
   color: var(--bs-primary);
 }
-.is-collapsed .ed-siderail-toggle {
-  margin-left: 0;
-}
 .ed-siderail-search {
   flex: none;
   width: auto;
   margin: 0.5rem 0.55rem;
 }
 .ed-main {
+  flex: 1 1 auto;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -1425,22 +1462,9 @@ watch(
     padding: 1rem;
     overflow: visible;
   }
-  .ed-shell,
-  .ed-shell.is-collapsed {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  /* 窄屏：悬浮抽屉宽一点，别把编辑区盖太多 */
   .ed-siderail {
-    max-height: 22rem;
-  }
-  .is-collapsed .ed-siderail {
-    max-height: none;
-  }
-  .is-collapsed .ed-siderail-head {
-    justify-content: flex-start;
-    padding: 0.4rem 0.55rem;
-  }
-  .is-collapsed .ed-siderail-toggle {
-    margin-left: auto;
+    width: min(18rem, 85vw);
   }
   .ed-layout {
     grid-template-columns: minmax(0, 1fr);

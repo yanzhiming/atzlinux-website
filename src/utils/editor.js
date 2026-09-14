@@ -366,6 +366,7 @@ export function useEditor() {
   );
   /* 「本站内容」：按 content/ 的目录结构做文件树 */
 
+
   /** 搜索命中的文件（标题或路径）；搜索时树只保留命中分支并全部展开 */
   const siteList = computed(() => {
     const q = siteQuery.value.trim().toLowerCase();
@@ -374,13 +375,32 @@ export function useEditor() {
   });
   const siteSearching = computed(() => siteQuery.value.trim().length > 0);
 
-  /** 展开状态：默认全部收起，点目录才展开（搜索时自动全展开） */
+  /** 展开状态：默认全部收起，点目录才展开（搜索时自动全展开）；会记到 localStorage */
   const siteExpanded = reactive({});
   const isExpanded = (path) => siteSearching.value || !!siteExpanded[path];
   function toggleDir(path) {
     if (siteSearching.value) return; // 搜索时全部展开，不用手动收放
     siteExpanded[path] = !siteExpanded[path];
   }
+
+  // 记忆：侧边栏开合 + 哪些目录是展开的
+  const SIDE_KEY = 'atz-editor-side';
+  function saveSideState() {
+    try {
+      localStorage.setItem(SIDE_KEY, JSON.stringify({ open: sideOpen.value, expanded: { ...siteExpanded } }));
+    } catch {
+      /* 隐私模式忽略 */
+    }
+  }
+  try {
+    const saved = JSON.parse(localStorage.getItem(SIDE_KEY) || '{}');
+    if (typeof saved.open === 'boolean') sideOpen.value = saved.open;
+    if (saved.expanded && typeof saved.expanded === 'object') Object.assign(siteExpanded, saved.expanded);
+  } catch {
+    /* 首次访问或数据坏了，用默认值 */
+  }
+  watch(sideOpen, saveSideState);
+  watch(siteExpanded, saveSideState, { deep: true });
 
   /** 由文件清单拼出目录树，并统计每个目录下的文件数 */
   function buildTree(files) {
