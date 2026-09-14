@@ -53,7 +53,6 @@ npm run build:spa  # 只构建 SPA（不预渲染），调试用
 │   └── software.json                 软件包列表（按分类/架构索引）
 ├── .cnb.yml                          CNB 流水线：构建 + 部署到 EdgeOne Pages
 ├── edgeone.json                      EdgeOne 路由配置（目录映射 / 伪静态 / 缓存）
-├── editor/                           站点 Markdown 编辑器（开发工具，不进构建产物）
 ├── LICENSE                          网站源代码许可（MIT）
 ├── LICENSE-CONTENT                  网站内容许可（CC BY-NC-ND 4.0）
 ├── public/                           构建时原样复制到产物根目录
@@ -80,9 +79,9 @@ npm run build:spa  # 只构建 SPA（不预渲染），调试用
 │   │   ├── nav.js                    导航、页脚、版本 Tab：从内容文件派生
 │   │   └── legacy.js                 老地址兼容表
 │   ├── router/index.js               路由表（含老地址规范化守卫）
-│   ├── utils/                        主题、SEO、滚动、剪贴板、分类配色
+│   ├── utils/                        主题、SEO、滚动、剪贴板、分类配色、编辑器交互
 │   ├── components/                   共享组件
-│   └── views/                        页面组件
+│   └── views/                        页面组件（含 Editor.vue：/editor 编辑器页）
 └── deploy/nginx.conf.sample          部署参考配置
 ```
 
@@ -133,11 +132,15 @@ toc: true              # 可选：false 则不显示右侧页内目录
 
 ### 用编辑器写（可选，推荐）
 
-仓库自带一个纯前端的 Markdown 编辑器，用来写上面这些内容：
+项目自带一个纯前端的 Markdown 编辑器页面，用来写上面这些内容：开发时访问
 
-```bash
-npm run editor          # 等价于 vite --open /editor/
 ```
+http://localhost:5173/editor        # 或 npm run editor（= vite --open /editor/）
+```
+
+部署后是 **https://www.atzlinux.com/editor**。它是项目里的一个普通页面
+（视图 `src/views/Editor.vue` + 交互 `src/utils/editor.js`，路由 `/editor`），
+跟着站点一起构建与预渲染，不额外打包、也没有单独的构建入口。
 
 没有构建步骤、也没有服务端，它就是一个开发工具：
 
@@ -156,16 +159,18 @@ npm run editor          # 等价于 vite --open /editor/
   改完直接输出覆盖。
 - **图片助手**：粘一个外链进去，自动算出应放的 `public/images/<host>/<路径>`、正文引用路径，以及下载命令。
 
-编辑器是 Vite 的第二个构建入口（`vite.config.js` 的 `rollupOptions.input.editor`），
-所以 `npm run build` 会一起产出 `dist/editor/index.html`，部署后访问 **`/editor`**：
+它跟其它页面走同一套流程，只是刻意不进导航、不进搜索引擎：
 
-- **不进主导航** —— 导航由 `content/` 派生，编辑器不是内容条目，自然不会出现；
-- **不进 sitemap** —— sitemap 只收录内容路由；
-- **`robots.txt` 里 `Disallow: /editor`**，页面自己也带 `noindex, nofollow`；
-- `edgeone.json` 里加了 `/editor` → `/editor/index.html` 的目录映射（流水线的产物校验会检查这一条）。
+- **不进主导航** —— 导航由 `content/` 派生（配 `navOrder` 才进），编辑器是固定路由，
+  没有 `navOrder`，所以不会出现在顶部导航里；
+- **不进 sitemap** —— `scripts/prerender.js` 里 `SITEMAP_EXCLUDE` 把它排除掉
+  （会预渲染 `dist/editor/index.html`，只是不写进 sitemap）；
+- **`robots.txt` 里 `Disallow: /editor`**，页面的 `meta robots` 也是 `noindex, nofollow`；
+- `edgeone.json` 里有 `/editor` → `/editor/index.html` 的目录映射（流水线的产物校验会检查这一条）。
 
-它只是个前端工具，无法写服务器上的文件，公开也没有安全风险；如果不想对外提供，
-把 `vite.config.js` 里的 `editor` 入口去掉即可，`npm run editor`（dev server）仍可用于本地维护。
+路由注册在 `src/router/index.js`，**必须排在 `/:slug` 之前**，否则会被当成 slug 为
+`editor` 的内容页。它只是个前端工具，写不了服务器上的文件，公开没有安全风险；
+不想对外提供的话，把这条路由从 `createRoutes()` 里去掉即可。
 
 ### 加完就生效
 

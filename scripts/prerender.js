@@ -34,7 +34,7 @@ const esc = (s = '') =>
     .replace(/>/g, '&gt;');
 
 /** 把页面专属 meta 写进骨架 HTML 的 <head> */
-function injectHead(html, { title, description, url, ogType = 'website' }) {
+function injectHead(html, { title, description, url, ogType = 'website', noindex = false }) {
   return html
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`)
     .replace(
@@ -51,7 +51,11 @@ function injectHead(html, { title, description, url, ogType = 'website' }) {
       `<meta property="og:description" content="${esc(description)}" />`,
     )
     .replace(/<meta property="og:url"[^>]*>/, `<meta property="og:url" content="${esc(url)}" />`)
-    .replace(/<meta property="og:type"[^>]*>/, `<meta property="og:type" content="${esc(ogType)}" />`);
+    .replace(/<meta property="og:type"[^>]*>/, `<meta property="og:type" content="${esc(ogType)}" />`)
+    .replace(
+      /<meta name="robots"[^>]*>/,
+      `<meta name="robots" content="${noindex ? 'noindex, nofollow' : 'index, follow'}" />`,
+    );
 }
 
 /** URL 路径 -> 输出文件路径 */
@@ -101,6 +105,7 @@ async function main() {
         description: meta.description,
         url,
         ogType: meta.ogType,
+        noindex: meta.noindex,
       }).replace('<div id="app"></div>', `<div id="app">${html}</div>`);
 
       writeFile(outputFileFor(job.output), page);
@@ -125,12 +130,17 @@ async function main() {
     failures.push(`/404: ${err.message}`);
   }
 
-  // sitemap
+  // sitemap：只收录内容页。编辑器（/editor）会预渲染成静态文件，
+  // 但它是工具页、不进导航也 Disallow，所以不放进 sitemap。
+  // 注意：canonicalPaths 里存的是完整 URL（meta.url），所以按 pathname 比对
+  const SITEMAP_EXCLUDE = new Set(['/editor']);
+  const inSitemap = (u) => !SITEMAP_EXCLUDE.has(new URL(u).pathname);
   const today = new Date().toISOString().slice(0, 10);
   const sitemap =
     `<?xml version="1.0" encoding="UTF-8"?>\n` +
     `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
     canonicalPaths
+      .filter(inSitemap)
       .sort()
       .map((u) => `  <url><loc>${esc(u)}</loc><lastmod>${today}</lastmod></url>`)
       .join('\n') +
@@ -143,7 +153,9 @@ async function main() {
     `User-agent: *\nAllow: /\nDisallow: /editor\n\nSitemap: ${SITE_URL}/sitemap.xml\n`,
   );
 
-  console.log(`[prerender] 已渲染 ${ok} 个页面，sitemap ${canonicalPaths.length} 条`);
+  console.log(
+    `[prerender] 已渲染 ${ok} 个页面，sitemap ${canonicalPaths.filter(inSitemap).length} 条`,
+  );
   if (failures.length) {
     console.error(`[prerender] ${failures.length} 个页面渲染失败：`);
     for (const f of failures) console.error('  - ' + f);

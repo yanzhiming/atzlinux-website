@@ -53,14 +53,18 @@ export function canonicalUrl(path = '/') {
  * @param {string} [o.ogType]
  * @param {string} [o.keywords]
  */
-export function setPageMeta({ title, description, path = '/', ogType = 'website', keywords } = {}) {
+/**
+ * @param {object} opts
+ * @param {boolean} [opts.noindex] true 时写 noindex, nofollow（工具页等不想被收录的页面）
+ */
+export function setPageMeta({ title, description, path = '/', ogType = 'website', keywords, noindex = false } = {}) {
   const fullTitle = title
     ? `${title} - ${SITE_NAME}`
     : `${SITE_NAME} - 基于 Debian 的中文 Linux 操作系统`;
   const desc = description || SITE_DESC;
   const url = canonicalUrl(path);
 
-  const meta = { title: fullTitle, description: desc, url, ogType, keywords: keywords || SITE_KEYWORDS };
+  const meta = { title: fullTitle, description: desc, url, ogType, keywords: keywords || SITE_KEYWORDS, noindex };
 
   if (isNode) captured = meta;
   if (!isBrowser) return;
@@ -73,6 +77,7 @@ export function setPageMeta({ title, description, path = '/', ogType = 'website'
   upsertMeta('property', 'og:url', url);
   upsertMeta('property', 'og:type', ogType);
   upsertCanonical(url);
+  if (noindex) upsertMeta('name', 'robots', 'noindex, nofollow');
 }
 
 /** 取出并清空 SSG 阶段收集的 meta（仅预渲染使用） */

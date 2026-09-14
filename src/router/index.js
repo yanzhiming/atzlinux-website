@@ -17,6 +17,7 @@ import Yjaz from '../views/Yjaz.vue';
 import SectionList from '../views/SectionList.vue';
 import SectionDetail from '../views/SectionDetail.vue';
 import NotFound from '../views/NotFound.vue';
+import Editor from '../views/Editor.vue';
 import { loadContent, newsList, docs } from '../content/index.js';
 import { loadSections, skills, faq } from '../content/sections.js';
 import { aliasesFor, LEGACY_ALIASES, HOME_ANCHOR_ROUTES } from '../content/legacy.js';
@@ -103,6 +104,15 @@ export function createRoutes() {
       name: 'faq-detail',
       component: SectionDetail,
       props: (route) => ({ section: 'faq', slug: route.params.slug }),
+    },
+
+    // 站点 Markdown 编辑器：项目内的一个页面，不进主导航，也不进 sitemap
+    // （必须排在下面的 /:slug 之前，否则会被当成 slug 为 editor 的内容页）
+    {
+      path: '/editor',
+      name: 'editor',
+      component: Editor,
+      meta: { title: 'Markdown 编辑器', desc: '站点内容维护工具：按引导新建或打开 Markdown 文章。' },
     },
 
     // 普通内容页：/yjaz、/devel 等均由 content/docs 的 slug 驱动
@@ -195,7 +205,7 @@ export function createAppRouter({ ssr = false } = {}) {
 export function allCanonicalPaths() {
   loadContent();
   loadSections();
-  const paths = new Set(['/', '/download', '/software', '/news', '/docs', '/skills', '/faq', '/yjaz']);
+  const paths = new Set(['/', '/download', '/software', '/news', '/docs', '/skills', '/faq', '/yjaz', '/editor']);
 
   for (const doc of docs.values()) {
     if (doc.data.noindex) continue;

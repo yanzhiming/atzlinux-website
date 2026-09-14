@@ -1,21 +1,15 @@
 /**
- * 站点 Markdown 编辑器（开发工具，不参与站点构建）
+ * 站点 Markdown 编辑器（/editor 页面的逻辑）
  *
- * 预览直接 import 站点的渲染管线（src/content/markdown.js）与站点样式，
- * 因此右边看到的效果与线上一致：提示块、折叠区、锚点、代码块工具条都是真的。
+ * 这是编辑器页面的「接线」部分：把 DOM 事件、表单、模态框和实时预览接到一起。
+ * 视图与样式在 src/views/Editor.vue，那里挂载后调用 bootEditor()。
+ *
+ * 预览调用的是站点自己的渲染管线（src/content/markdown.js），所以右边看到的效果
+ * 与线上一致：提示块、折叠区、锚点、代码块工具条都是真的。
  */
 
-// 站点样式：预览要跟线上一模一样，所以把站点用到的 CSS 全引进来
-import 'bootstrap/dist/css/bootstrap.min.css';
-import '@fortawesome/fontawesome-free/css/fontawesome.min.css';
-import '@fortawesome/fontawesome-free/css/solid.min.css';
-import '@fortawesome/fontawesome-free/css/regular.min.css';
-import '@fortawesome/fontawesome-free/css/brands.min.css';
-import '../src/styles/global.css';
-import './editor.css';
-
-import { renderMarkdown } from '../src/content/markdown.js';
-import { flashCopyState } from '../src/utils/copy-button.js';
+import { renderMarkdown } from '../content/markdown.js';
+import { flashCopyState } from './copy-button.js';
 
 /* ============================================================
  * 一、内容类型定义：决定目录、字段与命名规则
@@ -740,14 +734,19 @@ function boot() {
 
 }
 
-// 接线出问题时要能看见，别让一个按钮把后面全部拖垮
-try {
-  boot();
-} catch (e) {
-  console.error(e);
-  const tip = document.createElement('div');
-  tip.style.cssText =
-    'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#b02a37;color:#fff;padding:.5rem 1rem;font-size:.85rem';
-  tip.textContent = '编辑器初始化失败：' + e.message + '（请把这条报错发给维护者）';
-  document.body.appendChild(tip);
+/**
+ * 由 Editor.vue 在 onMounted 里调用。
+ * 接线出问题时要能看见，别让一个按钮把后面全部拖垮。
+ */
+export function bootEditor() {
+  try {
+    boot();
+  } catch (e) {
+    console.error(e);
+    const tip = document.createElement('div');
+    tip.style.cssText =
+      'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#b02a37;color:#fff;padding:.5rem 1rem;font-size:.85rem';
+    tip.textContent = '编辑器初始化失败：' + e.message + '（请把这条报错发给维护者）';
+    document.body.appendChild(tip);
+  }
 }

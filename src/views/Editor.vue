@@ -1,43 +1,50 @@
-<!doctype html>
-<html lang="zh-CN" data-bs-theme="light">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="robots" content="noindex, nofollow" />
-    <title>站点 Markdown 编辑器 · 铜豌豆 Linux 官网</title>
-    <link rel="icon" href="/favicon.png" />
-    <script type="module" src="./editor.js"></script>
-  </head>
-  <body>
-    <header class="ed-topbar">
-      <div class="container-fluid d-flex flex-wrap align-items-center gap-3">
-        <div class="d-flex align-items-center gap-2">
-          <img src="/logo.png" alt="" width="26" height="26" />
-          <strong>站点 Markdown 编辑器</strong>
-        </div>
-        <div class="text-secondary small d-none d-lg-block">
-          预览直接调用站点的渲染管线（<code>src/content/markdown.js</code>），所见即所得
-        </div>
-        <div class="ms-auto d-flex align-items-center gap-2">
-          <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-guide">
-            <i class="fa-regular fa-circle-question me-1"></i>怎么用
-          </button>
-          <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-open-top" title="打开已有的 .md">
-            <i class="fa-regular fa-folder-open me-1"></i>打开
-          </button>
-          <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-theme" title="切换预览明暗主题">
-            <i class="fa-solid fa-circle-half-stroke"></i>
-          </button>
-          <a class="btn btn-sm btn-outline-secondary" href="/" target="_blank" rel="noopener">
-            <i class="fa-solid fa-arrow-up-right-from-square me-1"></i>站点首页
-          </a>
-        </div>
-      </div>
-    </header>
+<script setup>
+/**
+ * 站点 Markdown 编辑器页面（/editor）。
+ *
+ * 页面结构：开始页（新建 / 打开）→ 两步引导模态框 → 写正文 + 实时预览 → 输出模态框。
+ * 交互逻辑在 src/utils/editor.js（bootEditor），这里只负责视图与样式；
+ * 逻辑按 id 取元素，所以模板里的 id 与那份文件里的引用要对应。
+ *
+ * 注意：这个页面不进主导航、不进 sitemap，robots.txt 里也 Disallow 了；
+ * 它只是纯前端工具，写不了服务器上的文件。
+ */
+import { onMounted } from 'vue';
+import { setPageMeta } from '../utils/seo.js';
+import { bootEditor } from '../utils/editor.js';
+
+setPageMeta({
+  title: 'Markdown 编辑器',
+  description: '站点内容维护工具：按引导新建或打开 content/ 下的 Markdown 文章。',
+  path: '/editor',
+  noindex: true, // 工具页：不进搜索引擎
+});
+
+onMounted(() => {
+  // 组件是同步引入的，mount 时 DOM 已就绪，直接接线
+  bootEditor();
+});
+</script>
+
+<template>
+
 
     <input type="file" id="file-input" accept=".md,.markdown,text/markdown" hidden />
 
-    <div class="container-fluid py-3">
+    <div class="container-fluid py-4">
+      <!-- 页面工具条：原来在编辑器自己的顶栏上，现在站点导航栏负责导航，这里只留操作 -->
+      <div class="ed-actions">
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-guide">
+          <i class="fa-regular fa-circle-question me-1"></i>怎么用
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-open-top">
+          <i class="fa-regular fa-folder-open me-1"></i>打开
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-theme" title="切换预览明暗主题">
+          <i class="fa-solid fa-circle-half-stroke"></i>
+        </button>
+      </div>
+
       <!-- ===== 开始页：新建文件 / 打开文件 ===== -->
       <section class="ed-start" id="start-screen">
         <div class="ed-start-card">
@@ -166,15 +173,6 @@
           </div>
         </div>
       </div>
-
-      <footer class="text-secondary small py-4">
-        <p class="mb-1">
-          这个编辑器是纯前端工具：它<strong>不会写服务器上的任何文件</strong>，
-          「另存为」只是把文件保存到你自己电脑上的仓库目录，改动仍需你手动提交。
-          部署后访问地址是 <code>/editor</code>，不出现在主导航里，页面也带 <code>noindex</code>。
-        </p>
-        <p class="mb-0">完整的内容维护说明见仓库根目录的 <code>README.md</code>「内容管理」一节。</p>
-      </footer>
     </div>
 
     <!-- ===== 引导第 1 步：内容类型与存放位置 ===== -->
@@ -382,5 +380,473 @@
     </div>
 
     <div class="ed-toast" id="toast" role="status" aria-live="polite"></div>
-  </body>
-</html>
+</template>
+
+<style scoped>
+/**
+ * 编辑器界面样式。预览区域复用站点样式（global.css），这里只写编辑器自身的框架部分，
+ * 颜色一律走站点的 CSS 变量，明暗主题切换时跟着变。
+ */
+
+/* ---------- 开始页：新建 / 打开 ---------- */
+.ed-start {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1rem 4rem;
+}
+.ed-start-card {
+  width: min(720px, 100%);
+  text-align: center;
+}
+.ed-start-icon {
+  font-size: 2.6rem;
+  color: var(--bs-primary);
+  margin-bottom: 0.6rem;
+}
+.ed-start-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  margin-bottom: 0.5rem;
+}
+.ed-start-desc {
+  color: var(--bs-secondary-color);
+  line-height: 1.9;
+  margin-bottom: 1.75rem;
+}
+.ed-start-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+.ed-start-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--atz-surface-border);
+  border-radius: 0.75rem;
+  background: var(--atz-surface);
+  color: var(--bs-body-color);
+  text-align: left;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+.ed-start-btn > i {
+  font-size: 1.4rem;
+  color: var(--bs-primary);
+}
+.ed-start-btn strong {
+  font-size: 1rem;
+}
+.ed-start-btn small {
+  color: var(--bs-secondary-color);
+  line-height: 1.65;
+}
+.ed-start-btn:hover {
+  border-color: rgba(var(--bs-primary-rgb), 0.5);
+  box-shadow: 0 0.5rem 1.4rem rgba(var(--bs-primary-rgb), 0.12);
+  transform: translateY(-2px);
+}
+.ed-start-btn.is-primary {
+  border-color: rgba(var(--bs-primary-rgb), 0.45);
+  background: rgba(var(--bs-primary-rgb), 0.05);
+}
+.ed-start-tip {
+  margin-top: 1.5rem;
+  font-size: 0.82rem;
+  color: var(--bs-secondary-color);
+}
+
+/* ---------- 模态框标题里的步骤序号 ---------- */
+.ed-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.45rem;
+  height: 1.45rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: var(--bs-primary);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* ---------- 编辑区顶部的配置摘要 ---------- */
+.ed-summary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--atz-surface-border);
+  background: var(--bs-tertiary-bg);
+  border-radius: 0.55rem;
+}
+.ed-summary-main {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.ed-summary-kind {
+  flex: none;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--bs-primary);
+  background: rgba(var(--bs-primary-rgb), 0.1);
+  border-radius: 999px;
+  padding: 0.1rem 0.55rem;
+}
+.ed-summary code {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8rem;
+}
+
+/* ---------- 引导提示（模态框） ---------- */
+.ed-modal[hidden] {
+  display: none;
+}
+.ed-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1090;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+.ed-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+}
+.ed-modal-panel {
+  position: relative;
+  width: min(680px, 100%);
+  max-height: calc(100vh - 2rem);
+  display: flex;
+  flex-direction: column;
+  background: var(--atz-surface);
+  color: var(--bs-body-color);
+  border: 1px solid var(--atz-surface-border);
+  border-radius: 0.75rem;
+  overflow: hidden;
+  box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.35);
+}
+.ed-modal-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--bs-tertiary-bg);
+  border-bottom: 1px solid var(--atz-surface-border);
+}
+.ed-modal-head strong {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.ed-modal-body {
+  padding: 1rem 1.15rem 0.5rem;
+  overflow: auto;
+}
+.ed-modal-sub {
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin: 1.1rem 0 0.3rem;
+  color: var(--bs-secondary-color);
+}
+.ed-modal-foot {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 1rem;
+  background: var(--bs-tertiary-bg);
+  border-top: 1px solid var(--atz-surface-border);
+}
+.ed-guide-steps {
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: 0.875rem;
+  line-height: 1.85;
+}
+.ed-guide-steps li {
+  margin-bottom: 0.35rem;
+}
+.ed-guide-steps code {
+  font-size: 0.85em;
+}
+.ed-guide-steps .fa-regular {
+  color: var(--bs-secondary-color);
+}
+
+/* ---------- 卡片与标题 ---------- */
+.ed-h {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+
+/* ---------- 路径面板 ---------- */
+.ed-path {
+  border: 1px solid var(--atz-surface-border);
+  background: var(--bs-tertiary-bg);
+  border-radius: 0.55rem;
+  padding: 0.6rem 0.75rem;
+}
+.ed-path-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.15rem 0;
+  min-width: 0;
+}
+.ed-path-label {
+  flex: none;
+  width: 4.5rem;
+  font-size: 0.78rem;
+  color: var(--bs-secondary-color);
+}
+.ed-path-row code {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8rem;
+}
+.ed-copy {
+  flex: none;
+  border: 0;
+  background: transparent;
+  color: var(--bs-secondary-color);
+  padding: 0 0.2rem;
+  line-height: 1;
+  opacity: 0.6;
+}
+.ed-copy:hover {
+  color: var(--bs-primary);
+  opacity: 1;
+}
+.ed-path-hint {
+  margin-top: 0.4rem;
+  padding-top: 0.4rem;
+  border-top: 1px dashed var(--atz-surface-border);
+  font-size: 0.8rem;
+  color: var(--bs-secondary-color);
+  line-height: 1.6;
+}
+.ed-warn {
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+  color: #c0392b;
+}
+
+/* ---------- 表单 ---------- */
+.ed-help {
+  color: var(--bs-secondary-color);
+  cursor: help;
+}
+.ed-req {
+  font-size: 0.68rem;
+  color: var(--bs-primary);
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+  padding: 0 0.25rem;
+}
+.form-text {
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+.ed-optional {
+  margin-top: 0.5rem;
+  border-top: 1px dashed var(--atz-surface-border);
+  padding-top: 0.5rem;
+}
+.ed-optional > summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--bs-secondary-color);
+}
+.ed-ref-table {
+  font-size: 0.82rem;
+}
+.ed-ref-table td:first-child {
+  white-space: nowrap;
+}
+
+/* ---------- 正文编辑器 ---------- */
+.ed-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-bottom: 0.5rem;
+}
+.ed-body {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  font-size: 0.85rem;
+  line-height: 1.75;
+  resize: vertical;
+}
+.ed-count {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 输出 ---------- */
+.ed-output {
+  max-height: 18rem;
+  overflow: auto;
+  margin: 0;
+  background: var(--atz-code-block-bg);
+  color: var(--atz-code-block-fg);
+  border-radius: 0.5rem;
+  padding: 0.75rem 0.9rem;
+  font-size: 0.78rem;
+  line-height: 1.7;
+}
+.ed-output code {
+  color: inherit;
+  background: transparent;
+  padding: 0;
+}
+
+/* ---------- 右侧：预览独立成一块 ----------
+   整列吸附在视口高度内：预览占满剩余空间并自己滚动（内容再长也只动它），
+   下面两个辅助面板收成折叠条，展开时预览自动让出高度。 */
+.ed-side {
+  position: sticky;
+  /* 站点导航栏是 fixed 的，吸附位置与高度都要避开它 */
+  top: calc(var(--nav-h, 68px) + 1.25rem);
+  height: calc(100vh - var(--nav-h, 68px) - 3.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.ed-side-main {
+  flex: 1 1 auto;
+  min-height: 0; /* 关键：允许子项收缩，否则内部滚动条不生效 */
+}
+.ed-side-main > .card-body {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.ed-preview-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto; /* 预览自己出滚动条 */
+  border: 1px solid var(--atz-surface-border);
+  border-radius: 0.55rem;
+  padding: 0.5rem 1rem;
+  background: var(--atz-surface);
+  overscroll-behavior: contain;
+}
+.ed-side-aux {
+  flex: none;
+}
+.ed-side-aux > details > summary {
+  cursor: pointer;
+  padding: 0.55rem 0.9rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  list-style: none;
+  user-select: none;
+}
+.ed-side-aux > details > summary::-webkit-details-marker {
+  display: none;
+}
+.ed-side-aux > details > summary::after {
+  content: '\f078'; /* fa-chevron-down */
+  font-family: 'Font Awesome 6 Free';
+  font-weight: 900;
+  float: right;
+  font-size: 0.75rem;
+  color: var(--bs-secondary-color);
+  transition: transform 0.15s ease;
+}
+.ed-side-aux > details[open] > summary::after {
+  transform: rotate(180deg);
+}
+.ed-side-aux > details[open] > summary {
+  border-bottom: 1px solid var(--atz-surface-border);
+}
+.ed-preview-wrap .markdown-body > h1:first-child {
+  display: none; /* 页面标题由 title 渲染，正文里的同名大标题不重复显示 */
+}
+
+/* ---------- 写法速查 ---------- */
+.ed-cheat {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0;
+  border-top: 1px dashed var(--atz-surface-border);
+  font-size: 0.82rem;
+}
+.ed-cheat:first-child {
+  border-top: 0;
+}
+.ed-cheat > span {
+  flex: none;
+  width: 5rem;
+  color: var(--bs-secondary-color);
+}
+.ed-cheat code {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- 提示条 ---------- */
+.ed-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  transform: translate(-50%, 1rem);
+  z-index: 1080;
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  background: var(--bs-primary);
+  color: #fff;
+  font-size: 0.85rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.ed-toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.ed-toast.is-error {
+  background: #b02a37;
+}
+
+/* ---------- 窄屏 ---------- */
+/* 窄屏：两列堆叠，取消吸附与固定高度，预览给一个上限 */
+@media (max-width: 1199.98px) {
+  .ed-side {
+    position: static;
+    height: auto;
+  }
+  .ed-preview-wrap {
+    max-height: 34rem;
+  }
+}
+
+/* ---------- 页面工具条 ---------- */
+.ed-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  margin-bottom: 0.75rem;
+}
+</style>
