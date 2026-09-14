@@ -289,6 +289,12 @@ export function useEditor() {
   const copiedKey = ref('');
   const imgUrl = ref('');
   const imageInfo = ref(null);
+  // 「打开内容」：粘贴 / 链接 / 本地文件三种来源
+  const openMode = ref('paste');
+  const pasteText = ref('');
+  const fetchUrl = ref('');
+  const fetchBusy = ref(false);
+  const fetchError = ref('');
 
   let toastTimer = null;
 
@@ -366,27 +372,92 @@ export function useEditor() {
     Object.assign(values, defaultsFor(kind.value));
   }
 
-  /* ---------- 打开已有文件 ---------- */
+  /* ---------- 打开内容：粘贴 / 链接 / 本地文件 ---------- */
+
+  /** 打开「打开内容」对话框 */
+  function openOpenDialog() {
+    fetchError.value = '';
+    openModal('open');
+  }
+
+  /**
+   * 三种来源最终都走这里：解析 frontmatter → 推断类型 → 回填表单 → 进编辑区。
+   * @param {string} text  Markdown 原文（可带 frontmatter）
+   * @param {object} [opts]
+   * @param {string} [opts.name]        来源文件名，用来推导 slug
+   * @param {string} [opts.forcedKind]  _section.md 这类要指定类型
+   * @param {string} [opts.source]      提示语里说明来源
+   */
+  function loadText(text, { name = '', forcedKind = '', source = '' } = {}) {
+    const { values: parsed, body: text2 } = parseFrontmatter(text);
+    const k = forcedKind || guessKind(parsed, kind.value);
+    kind.value = k;
+    for (const key of Object.keys(values)) delete values[key];
+    Object.assign(values, defaultsFor(k), parsed);
+    if (k !== 'news' && !values.slug && name) values.slug = name.replace(/\.md$/i, '');
+    body.value = text2.replace(/^\n+/, '');
+    started.value = true;
+    closeModal('open');
+    toast(
+      `已载入${source ? '（' + source + '）' : ''}：类型 ${KINDS[k].short}` +
+        (values.slug || k === 'news' ? '' : '，记得填文件名'),
+    );
+  }
+
+  /** 本地文件 */
   function loadFile(f) {
     if (!f) return;
     const reader = new FileReader();
     reader.onload = () => {
-      const { values: parsed, body: text } = parseFrontmatter(reader.result);
-      const k =
+      const forcedKind =
         f.name === '_section.md'
           ? /faq/i.test(f.webkitRelativePath || '')
             ? 'faq_section'
             : 'skills_section'
-          : guessKind(parsed, kind.value);
-      kind.value = k;
-      for (const key of Object.keys(values)) delete values[key];
-      Object.assign(values, defaultsFor(k), parsed);
-      if (k !== 'news' && !values.slug) values.slug = f.name.replace(/\.md$/i, '');
-      body.value = text.replace(/^\n+/, '');
-      started.value = true;
-      toast(`已载入 ${f.name}（类型：${KINDS[k].short}），不对可点「重新设置」切换`);
+          : '';
+      loadText(String(reader.result), { name: f.name, forcedKind, source: f.name });
     };
     reader.readAsText(f);
+  }
+
+  /** 直接粘贴 Markdown 内容 */
+  function loadPasted() {
+    if (!pasteText.value.trim()) {
+      toast('先粘贴 Markdown 内容', false);
+      return;
+    }
+    loadText(pasteText.value, { source: '粘贴的内容' });
+    pasteText.value = '';
+  }
+
+  /** 从链接读取（受目标站点 CORS 限制） */
+  async function loadFromUrl() {
+    const url = fetchUrl.value.trim();
+    if (!url) {
+      toast('先填一个链接', false);
+      return;
+    }
+    fetchBusy.value = true;
+    fetchError.value = '';
+    try {
+      const res = await fetch(url, { credentials: 'omit' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const text = await res.text();
+      let name = '';
+      try {
+        name = decodeURIComponent(new URL(url, location.href).pathname.split('/').pop() || '');
+      } catch {
+        /* 相对地址解析失败就算了，slug 让用户自己填 */
+      }
+      fetchBusy.value = false;
+      fetchUrl.value = '';
+      loadText(text, { name, source: '链接' });
+    } catch (e) {
+      fetchBusy.value = false;
+      fetchError.value =
+        `读取失败：${e.message}。多数情况是对方站点不允许跨域（CORS）—— ` +
+        '那就把内容复制过来，用「粘贴内容」打开。';
+    }
   }
 
   /* ---------- 工具栏 ---------- */
@@ -538,7 +609,15 @@ cd www && git add -A && git commit -m "新增内容" && git push`;
     metaDone,
     reopenSetup,
     onKindChange,
+    openMode,
+    pasteText,
+    fetchUrl,
+    fetchBusy,
+    fetchError,
+    openOpenDialog,
     loadFile,
+    loadPasted,
+    loadFromUrl,
     insertSnippet,
     copy,
     copyField,

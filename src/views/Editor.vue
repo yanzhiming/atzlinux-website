@@ -46,6 +46,11 @@ const {
   copiedKey,
   imgUrl,
   imageInfo,
+  openMode,
+  pasteText,
+  fetchUrl,
+  fetchBusy,
+  fetchError,
   isOpen,
   openModal,
   closeModal,
@@ -55,7 +60,10 @@ const {
   metaDone,
   reopenSetup,
   onKindChange,
+  openOpenDialog,
   loadFile,
+  loadPasted,
+  loadFromUrl,
   insertSnippet,
   copy,
   copyField,
@@ -66,7 +74,7 @@ const {
 } = useEditor();
 
 /** 模态框打开顺序：最后一个是「最上层」，Esc 与焦点都按它来 */
-const MODAL_ORDER = ['kind', 'meta', 'output', 'guide', 'fields'];
+const MODAL_ORDER = ['kind', 'meta', 'open', 'output', 'guide', 'fields'];
 
 const fileInput = ref(null);
 const bodyEl = ref(null);
@@ -77,7 +85,7 @@ const setPanel = (id) => (el) => {
   panels[id] = el;
 };
 
-const triggerOpen = () => fileInput.value?.click();
+const triggerOpen = () => openOpenDialog();
 
 function onFileChange(e) {
   loadFile(e.target.files?.[0]);
@@ -131,8 +139,8 @@ watch(
           </button>
           <button type="button" class="ed-start-btn" @click="triggerOpen">
             <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
-            <strong>打开文件</strong>
-            <small>读入一个已有的 <code>.md</code>，自动识别类型并回填头部信息</small>
+            <strong>打开内容</strong>
+            <small>直接粘贴 Markdown、从链接读取，或打开本地 <code>.md</code> 文件</small>
           </button>
         </div>
 
@@ -438,6 +446,89 @@ watch(
       </div>
     </div>
 
+    <!-- ===== 打开内容：粘贴 / 链接 / 本地文件 ===== -->
+    <div v-if="isOpen('open')" class="ed-modal">
+      <div class="ed-modal-backdrop" @click="closeModal('open')"></div>
+      <div :ref="setPanel('open')" class="ed-modal-panel" role="dialog" aria-modal="true" tabindex="-1">
+        <header class="ed-modal-head">
+          <strong><i class="fa-regular fa-folder-open me-2"></i>打开内容</strong>
+          <button type="button" class="btn-close" aria-label="关闭" @click="closeModal('open')"></button>
+        </header>
+        <div class="ed-modal-body">
+          <div class="ed-tabs mb-3">
+            <button type="button" :class="{ active: openMode === 'paste' }" @click="openMode = 'paste'">
+              <i class="fa-regular fa-paste me-1"></i>粘贴内容
+            </button>
+            <button type="button" :class="{ active: openMode === 'url' }" @click="openMode = 'url'">
+              <i class="fa-solid fa-link me-1"></i>从链接读取
+            </button>
+            <button type="button" :class="{ active: openMode === 'file' }" @click="openMode = 'file'">
+              <i class="fa-regular fa-file-lines me-1"></i>本地文件
+            </button>
+          </div>
+
+          <!-- 粘贴 -->
+          <div v-if="openMode === 'paste'">
+            <p class="form-text mb-2">
+              把整段 Markdown 粘进来即可。带 <code>---</code> 头部信息会自动回填表单；
+              不带就按你当前选的内容类型推断，文件名随后在「重新设置」里补。
+            </p>
+            <textarea
+              v-model="pasteText"
+              class="form-control ed-paste"
+              rows="9"
+              spellcheck="false"
+              placeholder="---&#10;title: 标题&#10;description: 一句话描述&#10;group: 入门&#10;order: 50&#10;icon: fa-solid fa-file-lines&#10;---&#10;&#10;## 第一个小节&#10;&#10;正文…"
+            ></textarea>
+          </div>
+
+          <!-- 链接 -->
+          <div v-else-if="openMode === 'url'">
+            <p class="form-text mb-2">
+              读取 Markdown 原文地址。目标站点需要允许跨域访问（CORS）——
+              例如 <code>raw.githubusercontent.com</code>、<code>cdn.jsdelivr.net</code> 这类是允许的；
+              不允许的站点请改用「粘贴内容」。
+            </p>
+            <input
+              v-model="fetchUrl"
+              type="url"
+              class="form-control"
+              placeholder="https://…/xxx.md"
+              @keydown.enter="loadFromUrl"
+            />
+            <div v-if="fetchError" class="ed-warn mt-2">{{ fetchError }}</div>
+          </div>
+
+          <!-- 本地文件 -->
+          <div v-else>
+            <p class="form-text mb-2">
+              从本机选一个 <code>.md</code> 文件读进来，文件名会作为 slug，
+              头部信息自动识别并回填。
+            </p>
+            <button type="button" class="btn btn-primary btn-sm" @click="fileInput?.click()">
+              <i class="fa-regular fa-folder-open me-1"></i>选择本地文件…
+            </button>
+          </div>
+        </div>
+        <footer class="ed-modal-foot">
+          <span class="text-secondary small me-auto">打开后仍可点「重新设置」改类型与路径</span>
+          <button type="button" class="btn btn-sm btn-outline-secondary" @click="closeModal('open')">取消</button>
+          <button v-if="openMode === 'paste'" type="button" class="btn btn-sm btn-primary" @click="loadPasted">
+            读取内容
+          </button>
+          <button
+            v-else-if="openMode === 'url'"
+            type="button"
+            class="btn btn-sm btn-primary"
+            :disabled="fetchBusy"
+            @click="loadFromUrl"
+          >
+            {{ fetchBusy ? '读取中…' : '读取链接' }}
+          </button>
+        </footer>
+      </div>
+    </div>
+
     <!-- ===== 输出 ===== -->
     <div v-if="isOpen('output')" class="ed-modal">
       <div class="ed-modal-backdrop" @click="closeModal('output')"></div>
@@ -508,8 +599,11 @@ watch(
               可以复制、下载 <code>.md</code>，或「另存为」直接存进仓库对应目录（Chrome / Edge 可以选目录）。
             </li>
             <li>
-              <strong>打开文件</strong> —— 预览标题右边的「打开」读入一个已有的 <code>.md</code>，
-              解析 frontmatter 回填表单，改完直接输出覆盖。编辑中也可以点顶部「重新设置」回到第 ① 步。
+              <strong>打开内容</strong> —— 预览标题右边的「打开」提供三种方式：
+              <strong>粘贴内容</strong>（整段 Markdown 直接贴进来）、
+              <strong>从链接读取</strong>（读 Markdown 原文地址，需对方允许跨域）、
+              <strong>本地文件</strong>（选一个 <code>.md</code>）。
+              三种都会解析 frontmatter 回填表单，改完直接输出覆盖。
             </li>
           </ol>
 
@@ -965,6 +1059,36 @@ watch(
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* ---------- 「打开内容」的三种方式 ---------- */
+.ed-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  border-bottom: 1px solid var(--atz-surface-border);
+  padding-bottom: 0.6rem;
+}
+.ed-tabs button {
+  border: 1px solid var(--atz-surface-border);
+  background: var(--atz-surface);
+  color: var(--bs-body-color);
+  border-radius: 999px;
+  padding: 0.3rem 0.85rem;
+  font-size: 0.85rem;
+}
+.ed-tabs button:hover {
+  border-color: rgba(var(--bs-primary-rgb), 0.5);
+}
+.ed-tabs button.active {
+  background: var(--bs-primary);
+  border-color: var(--bs-primary);
+  color: #fff;
+}
+.ed-paste {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  font-size: 0.82rem;
+  line-height: 1.7;
 }
 
 /* ---------- 模态框 ---------- */
