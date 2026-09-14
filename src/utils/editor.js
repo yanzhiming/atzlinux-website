@@ -331,8 +331,43 @@ export function useEditor() {
   const copiedKey = ref('');
   const imgUrl = ref('');
   const imageInfo = ref(null);
-  /** 左侧「站内内容」侧边栏是否展开 */
+  /** 左侧「站内内容」侧边栏是否展开（默认展开，不记忆） */
   const sideOpen = ref(true);
+  /** 侧边栏宽度（可拖拽拉伸，宽度会记忆） */
+  const SIDE_MIN = 200;
+  const SIDE_KEY = 'atz-editor-side-width';
+  const clampWidth = (w) => Math.min(Math.max(Math.round(w), SIDE_MIN), Math.max(SIDE_MIN, Math.min(620, window.innerWidth - 320)));
+  function loadSideWidth() {
+    try {
+      const saved = Number(localStorage.getItem(SIDE_KEY));
+      if (saved) return clampWidth(saved);
+    } catch {
+      /* 隐私模式 */
+    }
+    return 320;
+  }
+  const sideWidth = ref(loadSideWidth());
+
+  /** 拖右侧边缘调整宽度；松开时把宽度记到 localStorage */
+  function startResize(e) {
+    e.preventDefault();
+    const startX = e.clientX;
+    const startW = sideWidth.value;
+    const onMove = (ev) => {
+      sideWidth.value = clampWidth(startW + (ev.clientX - startX));
+    };
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      try {
+        localStorage.setItem(SIDE_KEY, String(sideWidth.value));
+      } catch {
+        /* 隐私模式 */
+      }
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  }
   // 「打开内容」：粘贴 / 链接 / 本地文件（站内内容已移到左侧侧边栏）
   const openMode = ref('paste');
   const siteQuery = ref('');
@@ -375,32 +410,14 @@ export function useEditor() {
   });
   const siteSearching = computed(() => siteQuery.value.trim().length > 0);
 
-  /** 展开状态：默认全部收起，点目录才展开（搜索时自动全展开）；会记到 localStorage */
-  const siteExpanded = reactive({});
-  const isExpanded = (path) => siteSearching.value || !!siteExpanded[path];
+  /** 文件树默认全部展开；这里只记「被手动收起」的目录（不记忆，刷新即回到全展开） */
+  const siteCollapsed = reactive({});
+  const isExpanded = (path) => siteSearching.value || !siteCollapsed[path];
   function toggleDir(path) {
     if (siteSearching.value) return; // 搜索时全部展开，不用手动收放
-    siteExpanded[path] = !siteExpanded[path];
+    siteCollapsed[path] = !siteCollapsed[path];
   }
 
-  // 记忆：侧边栏开合 + 哪些目录是展开的
-  const SIDE_KEY = 'atz-editor-side';
-  function saveSideState() {
-    try {
-      localStorage.setItem(SIDE_KEY, JSON.stringify({ open: sideOpen.value, expanded: { ...siteExpanded } }));
-    } catch {
-      /* 隐私模式忽略 */
-    }
-  }
-  try {
-    const saved = JSON.parse(localStorage.getItem(SIDE_KEY) || '{}');
-    if (typeof saved.open === 'boolean') sideOpen.value = saved.open;
-    if (saved.expanded && typeof saved.expanded === 'object') Object.assign(siteExpanded, saved.expanded);
-  } catch {
-    /* 首次访问或数据坏了，用默认值 */
-  }
-  watch(sideOpen, saveSideState);
-  watch(siteExpanded, saveSideState, { deep: true });
 
   /** 由文件清单拼出目录树，并统计每个目录下的文件数 */
   function buildTree(files) {
@@ -791,6 +808,8 @@ cd www && git add -A && git commit -m "新增内容" && git push`;
     onKindChange,
     openMode,
     sideOpen,
+    sideWidth,
+    startResize,
     siteQuery,
     siteList,
     siteRows,

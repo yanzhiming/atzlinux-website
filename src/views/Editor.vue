@@ -48,6 +48,8 @@ const {
   imageInfo,
   openMode,
   sideOpen,
+  sideWidth,
+  startResize,
   siteQuery,
   siteRows,
   siteSearching,
@@ -135,7 +137,7 @@ watch(
         <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
         <span>站内内容</span>
       </button>
-      <aside class="ed-siderail" :class="{ 'is-open': sideOpen }">
+      <aside class="ed-siderail" :class="{ 'is-open': sideOpen }" :style="{ width: sideWidth + 'px' }">
         <div class="ed-siderail-head">
           <i class="fa-solid fa-book-open" aria-hidden="true"></i>
           <span>站内内容</span>
@@ -185,6 +187,15 @@ watch(
           </button>
           <div v-if="!siteRows.length" class="text-secondary small py-3 text-center">没有匹配的内容</div>
         </div>
+        <!-- 拖这里调整侧边栏宽度（宽度会记住） -->
+        <div
+          class="ed-side-resizer"
+          role="separator"
+          aria-orientation="vertical"
+          :aria-label="'调整站内内容宽度，当前 ' + sideWidth + ' 像素'"
+          title="拖动调整宽度"
+          @pointerdown="startResize"
+        ></div>
       </aside>
 
       <!-- ===== 主区 ===== -->
@@ -1072,7 +1083,7 @@ watch(
   left: 0;
   bottom: 0;
   z-index: 30;
-  width: 16rem;
+  width: 20rem; /* 实际宽度由内联 style 控制（可拖拽），这里只是回退值 */
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -1093,6 +1104,26 @@ watch(
   visibility: visible;
   transition: transform 0.18s ease, visibility 0s;
 }
+/* 右边缘的拖拽把手 */
+.ed-side-resizer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: col-resize;
+  background: transparent;
+  transition: background 0.15s ease;
+}
+.ed-side-resizer:hover,
+.ed-side-resizer:active {
+  background: rgba(var(--bs-primary-rgb), 0.45);
+}
+/* 拖拽时别把文字选起来 */
+.ed-siderail:has(.ed-side-resizer:active) {
+  user-select: none;
+}
+
 /* 收起时贴在窗口左边缘的把手。
    用 fixed 而不是 absolute：.ed-shell 左边还有页面内边距，
    绝对定位会跟着内边距一起缩进去，看着就没贴边。 */
@@ -1462,9 +1493,9 @@ watch(
     padding: 1rem;
     overflow: visible;
   }
-  /* 窄屏：悬浮抽屉宽一点，别把编辑区盖太多 */
+  /* 窄屏：抽屉最宽不超过视口的 85% */
   .ed-siderail {
-    width: min(18rem, 85vw);
+    max-width: 85vw;
   }
   .ed-layout {
     grid-template-columns: minmax(0, 1fr);
