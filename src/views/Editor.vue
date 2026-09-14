@@ -110,7 +110,7 @@ watch(
 </script>
 
 <template>
-  <div class="container-fluid py-4">
+  <div class="ed-page">
     <input ref="fileInput" type="file" accept=".md,.markdown,text/markdown" hidden @change="onFileChange" />
 
     <!-- ===== 开始页：新建文件 / 打开文件 ===== -->
@@ -143,9 +143,9 @@ watch(
       </div>
     </section>
 
-    <!-- ===== 编辑区 ===== -->
-    <div v-else class="row g-3">
-      <div class="col-12 col-xl-6">
+    <!-- ===== 编辑区：整页固定高度，两列各自内部滚动 ===== -->
+    <div v-else class="ed-layout">
+      <div class="ed-col">
         <!-- 已选配置摘要，随时可以重新设置 -->
         <div class="ed-summary mb-3">
           <div class="ed-summary-main">
@@ -157,7 +157,7 @@ watch(
           </button>
         </div>
 
-        <section class="card">
+        <section class="card ed-col-main">
           <div class="card-body">
             <h2 class="ed-h">3. 正文</h2>
             <div class="ed-toolbar">
@@ -177,7 +177,6 @@ watch(
               ref="bodyEl"
               v-model="body"
               class="form-control ed-body"
-              rows="20"
               spellcheck="false"
               placeholder="正文从二级标题开始（页面标题由 title 自动渲染，正文不要再写一遍大标题）"
             ></textarea>
@@ -191,8 +190,8 @@ watch(
         </section>
       </div>
 
-      <!-- 右：预览独立成一块，共用视口高度，内容超出时自己出滚动条 -->
-      <div class="col-12 col-xl-6">
+      <!-- 右：预览独立成一块，内容超出时自己出滚动条 -->
+      <div class="ed-col">
         <div class="ed-side">
           <section class="card ed-side-main">
             <div class="card-body">
@@ -576,12 +575,53 @@ watch(
 </template>
 
 <style scoped>
+/* ---------- 页面骨架 ----------
+   工具页整页占满「视口高度 - 导航栏」，页面本身不滚动：
+   左列（表单 + 正文）与右列（预览）各自在内部滚动，避免出现整页滚动条。 */
+.ed-page {
+  height: calc(100vh - var(--nav-h, 68px));
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.ed-layout {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+}
+.ed-col {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+/* 左列里正文卡片吃掉剩余高度，textarea 跟着伸缩 */
+.ed-col-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ed-col-main > .card-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ed-col-main .ed-h,
+.ed-col-main .ed-toolbar {
+  flex: none;
+}
+
 /* ---------- 开始页：新建 / 打开 ---------- */
 .ed-start {
+  flex: 1 1 auto;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2.5rem 1rem 3.5rem;
+  padding: 1rem;
 }
 .ed-start-card {
   width: min(720px, 100%);
@@ -670,6 +710,7 @@ watch(
 
 /* ---------- 编辑区顶部的配置摘要 ---------- */
 .ed-summary {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -808,10 +849,12 @@ watch(
   margin-bottom: 0.5rem;
 }
 .ed-body {
+  flex: 1 1 auto;
+  min-height: 7rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
   font-size: 0.85rem;
   line-height: 1.75;
-  resize: vertical;
+  resize: none;
 }
 .ed-count {
   font-variant-numeric: tabular-nums;
@@ -838,13 +881,11 @@ watch(
 }
 
 /* ---------- 右侧：预览独立成一块 ----------
-   整列吸附在视口高度内：预览占满剩余空间并自己滚动（内容再长也只动它），
+   整列吃满可用高度：预览占满剩余空间并自己滚动（内容再长也只动它），
    下面两个辅助面板收成折叠条，展开时预览自动让出高度。 */
 .ed-side {
-  position: sticky;
-  /* 站点导航栏是 fixed 的，吸附位置与高度都要避开它 */
-  top: calc(var(--nav-h, 68px) + 1.25rem);
-  height: calc(100vh - var(--nav-h, 68px) - 3.5rem);
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -1017,11 +1058,26 @@ watch(
   background: #b02a37;
 }
 
-/* ---------- 窄屏：两列堆叠，取消吸附与固定高度 ---------- */
+/* ---------- 窄屏：两列堆叠，改回自然高度 + 整页滚动 ---------- */
 @media (max-width: 1199.98px) {
-  .ed-side {
-    position: static;
+  .ed-page {
     height: auto;
+    padding: 1rem;
+    overflow: visible;
+  }
+  .ed-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ed-col-main > .card-body {
+    flex: none;
+  }
+  .ed-body {
+    flex: none;
+    height: 22rem;
+    resize: vertical;
+  }
+  .ed-side {
+    flex: none;
   }
   .ed-preview-wrap {
     max-height: 34rem;

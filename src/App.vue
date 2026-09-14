@@ -2,7 +2,7 @@
 /*
  * 重构作者：Siem <yan@zhiming.xyz>
  */
-import { ref, watch, onMounted, onUnmounted, nextTick } from 'vue';
+import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue';
 import { useRoute } from 'vue-router';
 import { useTheme } from './utils/theme.js';
 import { SITE_NAME, FOOTER_RESOURCES, EXT_LINKS, BEIAN, LICENSE, LICENSE_URL } from './site.js';
@@ -14,6 +14,9 @@ const FOOTER_LINKS = footerLinks();
 
 const { label, icon, cycle } = useTheme();
 const route = useRoute();
+
+/* 工具页（编辑器）：整页占满视口高度、自身不滚动，所以不显示站点页脚 */
+const isToolPage = computed(() => route.path === '/editor');
 
 /* ---------- 移动端抽屉 ---------- */
 const open = ref(false);
@@ -220,7 +223,7 @@ watch(open, (v) => {
       </router-view>
     </main>
 
-    <footer ref="footerEl" class="atz-footer">
+    <footer v-if="!isToolPage" ref="footerEl" class="atz-footer">
       <div class="footer-watermark" aria-hidden="true"></div>
       <div class="container position-relative">
         <div class="row g-4">

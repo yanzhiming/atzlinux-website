@@ -168,6 +168,10 @@ http://localhost:5173/editor        # 或 npm run editor（= vite --open /editor
 - **`robots.txt` 里 `Disallow: /editor`**，页面的 `meta robots` 也是 `noindex, nofollow`；
 - `edgeone.json` 里有 `/editor` → `/editor/index.html` 的目录映射（流水线的产物校验会检查这一条）。
 
+页面是整页固定高度布局：`高度 = 100vh - 导航栏`，页面本身不滚动，左列（表单 + 正文）
+与右列（预览）各自在内部滚动；因此 App.vue 里 `/editor` **不显示站点页脚**
+（否则会多出一个页脚的高度，整页就滚起来了）。窄屏（<1200px）恢复自然高度 + 整页滚动。
+
 路由注册在 `src/router/index.js`，**必须排在 `/:slug` 之前**，否则会被当成 slug 为
 `editor` 的内容页。它只是个前端工具，写不了服务器上的文件，公开没有安全风险；
 不想对外提供的话，把这条路由从 `createRoutes()` 里去掉即可。
