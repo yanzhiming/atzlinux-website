@@ -1,0 +1,284 @@
+/**
+ * 编辑器界面样式。预览区域复用站点样式（global.css），这里只写编辑器自身的框架部分，
+ * 颜色一律走站点的 CSS 变量，明暗主题切换时跟着变。
+ */
+
+body {
+  background-color: var(--bs-body-bg);
+  color: var(--bs-body-color);
+}
+
+/* ---------- 顶栏 ---------- */
+.ed-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding: 0.5rem 0;
+  background-color: var(--atz-navbar-bg, #1b1d22);
+  color: #fff;
+  box-shadow: 0 0.15rem 0.6rem rgba(0, 0, 0, 0.18);
+}
+.ed-topbar code {
+  color: #ffb3a7;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 0 0.3rem;
+  border-radius: 0.25rem;
+}
+.ed-topbar .btn-outline-secondary {
+  --bs-btn-color: rgba(255, 255, 255, 0.8);
+  --bs-btn-border-color: rgba(255, 255, 255, 0.25);
+  --bs-btn-hover-bg: rgba(255, 255, 255, 0.14);
+  --bs-btn-hover-border-color: rgba(255, 255, 255, 0.4);
+  --bs-btn-hover-color: #fff;
+}
+
+/* ---------- 引导提示 ---------- */
+.ed-guide {
+  border: 1px solid rgba(var(--bs-primary-rgb), 0.35);
+  background: rgba(var(--bs-primary-rgb), 0.06);
+  border-radius: 0.65rem;
+  padding: 0.75rem 1rem;
+}
+.ed-guide-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--bs-primary);
+}
+.ed-guide-toggle {
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: var(--bs-secondary-color);
+  font-size: 0.8rem;
+  text-decoration: underline;
+}
+.ed-guide-toggle:hover {
+  color: var(--bs-primary);
+}
+.ed-guide-steps {
+  margin: 0.6rem 0 0;
+  padding-left: 1.2rem;
+  font-size: 0.875rem;
+  line-height: 1.8;
+  color: var(--bs-body-color);
+}
+.ed-guide-steps code {
+  font-size: 0.85em;
+}
+
+/* ---------- 卡片与标题 ---------- */
+.ed-h {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+
+/* ---------- 路径面板 ---------- */
+.ed-path {
+  border: 1px solid var(--atz-surface-border);
+  background: var(--bs-tertiary-bg);
+  border-radius: 0.55rem;
+  padding: 0.6rem 0.75rem;
+}
+.ed-path-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.15rem 0;
+  min-width: 0;
+}
+.ed-path-label {
+  flex: none;
+  width: 4.5rem;
+  font-size: 0.78rem;
+  color: var(--bs-secondary-color);
+}
+.ed-path-row code {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8rem;
+}
+.ed-copy {
+  flex: none;
+  border: 0;
+  background: transparent;
+  color: var(--bs-secondary-color);
+  padding: 0 0.2rem;
+  line-height: 1;
+  opacity: 0.6;
+}
+.ed-copy:hover {
+  color: var(--bs-primary);
+  opacity: 1;
+}
+.ed-path-hint {
+  margin-top: 0.4rem;
+  padding-top: 0.4rem;
+  border-top: 1px dashed var(--atz-surface-border);
+  font-size: 0.8rem;
+  color: var(--bs-secondary-color);
+  line-height: 1.6;
+}
+.ed-warn {
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+  color: #c0392b;
+}
+
+/* ---------- 表单 ---------- */
+.ed-help {
+  color: var(--bs-secondary-color);
+  cursor: help;
+}
+.ed-req {
+  font-size: 0.68rem;
+  color: var(--bs-primary);
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+  padding: 0 0.25rem;
+}
+.form-text {
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+.ed-optional {
+  margin-top: 0.5rem;
+  border-top: 1px dashed var(--atz-surface-border);
+  padding-top: 0.5rem;
+}
+.ed-optional > summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--bs-secondary-color);
+}
+.ed-ref {
+  max-height: 20rem;
+  overflow: auto;
+  border: 1px solid var(--atz-surface-border);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+}
+.ed-ref-table {
+  font-size: 0.82rem;
+}
+.ed-ref-table td:first-child {
+  white-space: nowrap;
+}
+
+/* ---------- 正文编辑器 ---------- */
+.ed-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-bottom: 0.5rem;
+}
+.ed-body {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  font-size: 0.85rem;
+  line-height: 1.75;
+  resize: vertical;
+}
+.ed-count {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 输出 ---------- */
+.ed-output {
+  max-height: 18rem;
+  overflow: auto;
+  margin: 0;
+  background: var(--atz-code-block-bg);
+  color: var(--atz-code-block-fg);
+  border-radius: 0.5rem;
+  padding: 0.75rem 0.9rem;
+  font-size: 0.78rem;
+  line-height: 1.7;
+}
+.ed-output code {
+  color: inherit;
+  background: transparent;
+  padding: 0;
+}
+
+/* ---------- 预览 ---------- */
+.ed-sticky {
+  position: sticky;
+  top: 4.2rem;
+}
+.ed-preview-wrap {
+  max-height: calc(100vh - 12rem);
+  overflow: auto;
+  border: 1px solid var(--atz-surface-border);
+  border-radius: 0.55rem;
+  padding: 0.5rem 1rem;
+  background: var(--atz-surface);
+}
+.ed-preview-wrap .markdown-body > h1:first-child {
+  display: none; /* 页面标题由 title 渲染，正文里的同名大标题不重复显示 */
+}
+
+/* ---------- 写法速查 ---------- */
+.ed-cheat {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0;
+  border-top: 1px dashed var(--atz-surface-border);
+  font-size: 0.82rem;
+}
+.ed-cheat:first-child {
+  border-top: 0;
+}
+.ed-cheat > span {
+  flex: none;
+  width: 5rem;
+  color: var(--bs-secondary-color);
+}
+.ed-cheat code {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- 提示条 ---------- */
+.ed-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  transform: translate(-50%, 1rem);
+  z-index: 1080;
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  background: var(--bs-primary);
+  color: #fff;
+  font-size: 0.85rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.ed-toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.ed-toast.is-error {
+  background: #b02a37;
+}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 1199.98px) {
+  .ed-sticky {
+    position: static;
+  }
+  .ed-preview-wrap {
+    max-height: 32rem;
+  }
+}
