@@ -249,18 +249,64 @@ body {
   padding: 0;
 }
 
-/* ---------- 预览 ---------- */
-.ed-sticky {
+/* ---------- 右侧：预览独立成一块 ----------
+   整列吸附在视口高度内：预览占满剩余空间并自己滚动（内容再长也只动它），
+   下面两个辅助面板收成折叠条，展开时预览自动让出高度。 */
+.ed-side {
   position: sticky;
   top: 4.2rem;
+  height: calc(100vh - 5.2rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.ed-side-main {
+  flex: 1 1 auto;
+  min-height: 0; /* 关键：允许子项收缩，否则内部滚动条不生效 */
+}
+.ed-side-main > .card-body {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
 }
 .ed-preview-wrap {
-  max-height: calc(100vh - 12rem);
-  overflow: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto; /* 预览自己出滚动条 */
   border: 1px solid var(--atz-surface-border);
   border-radius: 0.55rem;
   padding: 0.5rem 1rem;
   background: var(--atz-surface);
+  overscroll-behavior: contain;
+}
+.ed-side-aux {
+  flex: none;
+}
+.ed-side-aux > details > summary {
+  cursor: pointer;
+  padding: 0.55rem 0.9rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  list-style: none;
+  user-select: none;
+}
+.ed-side-aux > details > summary::-webkit-details-marker {
+  display: none;
+}
+.ed-side-aux > details > summary::after {
+  content: '\f078'; /* fa-chevron-down */
+  font-family: 'Font Awesome 6 Free';
+  font-weight: 900;
+  float: right;
+  font-size: 0.75rem;
+  color: var(--bs-secondary-color);
+  transition: transform 0.15s ease;
+}
+.ed-side-aux > details[open] > summary::after {
+  transform: rotate(180deg);
+}
+.ed-side-aux > details[open] > summary {
+  border-bottom: 1px solid var(--atz-surface-border);
 }
 .ed-preview-wrap .markdown-body > h1:first-child {
   display: none; /* 页面标题由 title 渲染，正文里的同名大标题不重复显示 */
@@ -316,11 +362,13 @@ body {
 }
 
 /* ---------- 窄屏 ---------- */
+/* 窄屏：两列堆叠，取消吸附与固定高度，预览给一个上限 */
 @media (max-width: 1199.98px) {
-  .ed-sticky {
+  .ed-side {
     position: static;
+    height: auto;
   }
   .ed-preview-wrap {
-    max-height: 32rem;
+    max-height: 34rem;
   }
 }
