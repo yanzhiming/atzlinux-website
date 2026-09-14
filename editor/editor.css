@@ -200,13 +200,6 @@ body {
   font-size: 0.85rem;
   color: var(--bs-secondary-color);
 }
-.ed-ref {
-  max-height: 20rem;
-  overflow: auto;
-  border: 1px solid var(--atz-surface-border);
-  border-radius: 0.5rem;
-  padding: 0.5rem 0.75rem;
-}
 .ed-ref-table {
   font-size: 0.82rem;
 }

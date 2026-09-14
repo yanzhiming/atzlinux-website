@@ -395,9 +395,6 @@ function renderFields() {
         update();
       });
     });
-  $('fields-ref').innerHTML = Object.entries(FIELD)
-    .map(([k, d]) => `<tr><td><code>${k}</code></td><td>${d.required ? '必填' : ''}</td><td>${d.hint || ''}</td></tr>`)
-    .join('');
 }
 
 function buildRef() {
@@ -497,6 +494,36 @@ function update() {
   const chars = state.body.length;
   $('count').textContent = `${chars} 字符 · ${state.body.split('\n').length} 行`;
   $('btn-saveas').disabled = false;
+}
+
+/**
+ * 给一个模态框接上开关：打开时锁滚动并把焦点移进面板，关闭后焦点还给触发按钮。
+ * Esc / 点遮罩 / 点任何 [data-modal-close] 都能关。
+ * @returns {() => void} 打开它的函数（自动弹出引导提示时会用到）
+ */
+function setupModal(modalId, openBtnId) {
+  const modal = $(modalId);
+  const btn = $(openBtnId);
+  let lastFocus = null;
+  const open = () => {
+    lastFocus = document.activeElement;
+    modal.hidden = false;
+    document.documentElement.style.overflow = 'hidden';
+    modal.querySelector('.ed-modal-panel').focus();
+  };
+  const close = () => {
+    modal.hidden = true;
+    document.documentElement.style.overflow = '';
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  };
+  btn.addEventListener('click', open);
+  modal.addEventListener('click', (e) => {
+    if (e.target.closest('[data-modal-close]')) close();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.hidden) close();
+  });
+  return open;
 }
 
 function escapeHtml(s) {
@@ -607,6 +634,17 @@ function boot() {
     state.body = $('body').value;
     update();
   });
+  $('slug').addEventListener('input', (e) => {
+    state.values.slug = e.target.value.trim();
+    update();
+  });
+  $('date').addEventListener('input', (e) => {
+    state.values.date = e.target.value;
+    update();
+  });
+  $('slug').value = state.values.slug || '';
+  $('date').value = state.values.date || '';
+  update(); // 先把界面刷出来，后面接线出问题也不影响可用性
 
   // 复制按钮（路径、说明片段、图片助手）
   document.addEventListener('click', (e) => {
@@ -654,27 +692,9 @@ function boot() {
     root.setAttribute('data-bs-theme', root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark');
   });
 
-  // 引导提示：顶部「怎么用」按钮打开模态框，Esc / 点遮罩 / 点关闭都能关
-  const modal = $('guide-modal');
-  let lastFocus = null;
-  const openGuide = () => {
-    lastFocus = document.activeElement;
-    modal.hidden = false;
-    document.documentElement.style.overflow = 'hidden';
-    modal.querySelector('.ed-modal-panel').focus();
-  };
-  const closeGuide = () => {
-    modal.hidden = true;
-    document.documentElement.style.overflow = '';
-    if (lastFocus && lastFocus.focus) lastFocus.focus();
-  };
-  $('btn-guide').addEventListener('click', openGuide);
-  modal.addEventListener('click', (e) => {
-    if (e.target.closest('[data-guide-close]')) closeGuide();
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !modal.hidden) closeGuide();
-  });
+  // 模态框：「怎么用」和「查看全部字段说明」共用一套开关
+  const openGuide = setupModal('guide-modal', 'btn-guide');
+  setupModal('fields-modal', 'btn-fields');
   // 第一次打开时自动弹一次，之后靠顶部按钮
   try {
     if (!localStorage.getItem('ed-guide-seen')) {
@@ -684,23 +704,17 @@ function boot() {
   } catch {
     /* 隐私模式下 localStorage 不可用，不自动弹 */
   }
-  const fieldsToggle = $('fields-toggle');
-  fieldsToggle.addEventListener('click', () => {
-    const shown = $('fields-ref').classList.toggle('d-none') === false;
-    fieldsToggle.textContent = shown ? '收起字段说明' : '查看全部字段说明';
-    fieldsToggle.setAttribute('aria-expanded', String(shown));
-  });
 
-  $('slug').addEventListener('input', (e) => {
-    state.values.slug = e.target.value.trim();
-    update();
-  });
-  $('date').addEventListener('input', (e) => {
-    state.values.date = e.target.value;
-    update();
-  });
-
-  update();
 }
 
-boot();
+// 接线出问题时要能看见，别让一个按钮把后面全部拖垮
+try {
+  boot();
+} catch (e) {
+  console.error(e);
+  const tip = document.createElement('div');
+  tip.style.cssText =
+    'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#b02a37;color:#fff;padding:.5rem 1rem;font-size:.85rem';
+  tip.textContent = '编辑器初始化失败：' + e.message + '（请把这条报错发给维护者）';
+  document.body.appendChild(tip);
+}

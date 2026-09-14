@@ -101,12 +101,11 @@
             <div class="card-body">
               <h2 class="ed-h">
                 2. 头部信息（frontmatter）
-                <button type="button" class="ed-guide-toggle ms-auto" id="fields-toggle" aria-expanded="false">
-                  查看全部字段说明
+                <button type="button" class="btn btn-sm btn-outline-secondary ms-auto" id="btn-fields">
+                  <i class="fa-regular fa-rectangle-list me-1"></i>查看全部字段说明
                 </button>
               </h2>
               <div id="fields"></div>
-              <div class="ed-ref d-none" id="fields-ref"></div>
             </div>
           </section>
 
@@ -233,11 +232,11 @@
 
     <!-- 引导提示：顶部「怎么用」按钮打开 -->
     <div class="ed-modal" id="guide-modal" hidden>
-      <div class="ed-modal-backdrop" data-guide-close></div>
+      <div class="ed-modal-backdrop" data-modal-close></div>
       <div class="ed-modal-panel" role="dialog" aria-modal="true" aria-labelledby="guide-title" tabindex="-1">
         <header class="ed-modal-head">
           <strong id="guide-title"><i class="fa-solid fa-compass me-2"></i>怎么用这个编辑器</strong>
-          <button type="button" class="btn-close" aria-label="关闭" data-guide-close></button>
+          <button type="button" class="btn-close" aria-label="关闭" data-modal-close></button>
         </header>
         <div class="ed-modal-body">
           <ol class="ed-guide-steps">
@@ -279,7 +278,25 @@
         </div>
         <footer class="ed-modal-foot">
           <span class="text-secondary small me-auto">下次可点顶部「怎么用」重新打开</span>
-          <button type="button" class="btn btn-sm btn-primary" data-guide-close>知道了</button>
+          <button type="button" class="btn btn-sm btn-primary" data-modal-close>知道了</button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- 字段说明：与「怎么用」同一个模态框样式 -->
+    <div class="ed-modal" id="fields-modal" hidden>
+      <div class="ed-modal-backdrop" data-modal-close></div>
+      <div class="ed-modal-panel" role="dialog" aria-modal="true" aria-labelledby="fields-title" tabindex="-1">
+        <header class="ed-modal-head">
+          <strong id="fields-title"><i class="fa-regular fa-rectangle-list me-2"></i>frontmatter 字段一览</strong>
+          <button type="button" class="btn-close" aria-label="关闭" data-modal-close></button>
+        </header>
+        <div class="ed-modal-body">
+          <div id="fields-ref"></div>
+        </div>
+        <footer class="ed-modal-foot">
+          <span class="text-secondary small me-auto">必填项没写，页面标题和描述会空着，也会影响搜索收录</span>
+          <button type="button" class="btn btn-sm btn-primary" data-modal-close>知道了</button>
         </footer>
       </div>
     </div>
