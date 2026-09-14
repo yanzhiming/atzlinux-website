@@ -15,6 +15,7 @@ import { ref, onMounted, onUpdated, onBeforeUnmount } from 'vue';
 import { useRouter } from 'vue-router';
 import { codeToolbar } from '../content/markdown.js';
 import { copyText } from '../utils/clipboard.js';
+import { flashCopyState } from '../utils/copy-button.js';
 
 const props = defineProps({
   html: { type: String, default: '' },
@@ -115,39 +116,16 @@ function decorate() {
   loadGiteeWidgets(el);
 }
 
-/* ---------- 复制按钮 ---------- */
-const timers = new WeakMap();
-
-function flash(btn, ok) {
-  const icon = btn.querySelector('i');
-  btn.classList.toggle('is-copied', ok);
-  btn.classList.toggle('is-failed', !ok);
-  if (icon) icon.className = ok ? 'fa-solid fa-check' : 'fa-solid fa-triangle-exclamation';
-  const label = ok ? '已复制' : '复制失败';
-  btn.setAttribute('aria-label', label);
-  btn.setAttribute('title', label);
-  clearTimeout(timers.get(btn));
-  timers.set(
-    btn,
-    setTimeout(() => {
-      btn.classList.remove('is-copied', 'is-failed');
-      if (icon) icon.className = 'fa-regular fa-copy';
-      btn.setAttribute('aria-label', '复制代码');
-      btn.setAttribute('title', '复制代码');
-    }, 1600),
-  );
-}
-
 async function onRootClick(e) {
   const btn = e.target.closest?.('.code-copy');
   if (!btn || !root.value?.contains(btn)) return;
   const code = btn.closest('.code-block')?.querySelector('pre code');
   const text = (code ? code.textContent : '').replace(/\n+$/, '');
   if (!text) {
-    flash(btn, false);
+    flashCopyState(btn, false);
     return;
   }
-  flash(btn, await copyText(text));
+  flashCopyState(btn, await copyText(text));
 }
 
 onMounted(() => {

@@ -382,6 +382,12 @@ apt -y upgrade
 工具条挂在滚动容器外层，所以手机上左右滑动代码时标签和复制按钮**不会跟着位移**。
 老站迁移过来的裸 `<pre>…</pre>` 也会由前端自动补上复制按钮，只是没有语言标签。
 
+**正文图标**：原图很大、只想当图标用时（例如 640×640 的 Debian LTS 徽标），加 `class="md-icon"`，它会按字号缩放（2.5em）并与文字基线对齐，同时去掉图片默认的边框和上下留白：
+
+```html
+<img class="md-icon" src="/images/www.debian.org/Pics/Debian-LTS-2.png" alt="Debian LTS">
+```
+
 **页内锚点**：写在标题尾部 —— `## 添加软件源 #addapt` 生成 `id="addapt"`。
 
 **内联 HTML** 会被原样保留（老站迁移过来的 `<table>`、`<img>` 等片段可以直接用）。

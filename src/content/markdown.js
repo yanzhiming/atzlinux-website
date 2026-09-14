@@ -354,8 +354,26 @@ const defaultFence = md.renderer.rules.fence;
 md.renderer.rules.fence = (tokens, idx, options, env, self) => {
   const rendered = (defaultFence || self.renderToken)(tokens, idx, options, env, self);
   const lang = (tokens[idx].info || '').trim().split(/\s+/)[0];
-  return wrapCodeBlock(rendered, lang);
+  if (!lang) return rendered;
+  // 只补语言标记；工具条的包装统一放在 renderMarkdown 的最后一步，
+  // 让围栏代码块和正文里手写的裸 <pre> 走同一条路径（新闻里就有这种裸 <pre>）
+  return rendered.replace('<pre>', `<pre data-lang="${md.utils.escapeHtml(lang)}">`);
 };
+
+/**
+ * 给渲染结果里所有 <pre> 套上 .code-block 工具条。
+ *
+ * markdown-it 只把围栏代码块交给 fence 规则，正文里手写的 <pre> 属于 html_block，
+ * 会原样透传；不在这一步统一包装的话，这类代码块要等浏览器跑完 JS 才有工具条，
+ * 预渲染出来的 HTML 里是空的，抓取和禁用 JS 时都看不到。
+ */
+function wrapAllCodeBlocks(html) {
+  return html.replace(/<pre(\s[^>]*)?>[\s\S]*?<\/pre>/g, (block, attrs = '') => {
+    if (!block.startsWith('<pre')) return block;
+    const m = /\bdata-lang="([^"]*)"/.exec(attrs || '');
+    return wrapCodeBlock(block, m ? m[1] : '');
+  });
+}
 
 md.use(taskLists, { enabled: false, label: true });
 
@@ -423,7 +441,8 @@ export function renderMarkdown(body) {
   const anchors = collectAnchors(raw);
   const prepared = stripAnchorMarkers(raw);
   const html = md.render(prepared);
-  return fixAnchorLinks(anchors, applyExplicitAnchors(anchors, html));
+  const withCodeBlocks = wrapAllCodeBlocks(html);
+  return fixAnchorLinks(anchors, applyExplicitAnchors(anchors, withCodeBlocks));
 }
 
 /**

@@ -562,6 +562,17 @@ a.card:hover,
   border: 1px solid var(--atz-surface-border);
   margin: 0.5rem 0;
 }
+/* 正文里当图标用的小图：去掉卡片式外框与上下留白，与文字基线对齐。
+   原图往往很大（比如 640×640 的徽标），用 class="md-icon" 让它按字号缩放。 */
+.markdown-body img.md-icon {
+  display: inline-block;
+  width: 2.5em;
+  height: 2.5em;
+  margin: 0 0.45em 0 0;
+  border: 0;
+  border-radius: 0;
+  vertical-align: -0.6em;
+}
 .markdown-body a {
   text-decoration: none;
   border-bottom: 1px solid rgba(var(--bs-link-color-rgb), 0.35);

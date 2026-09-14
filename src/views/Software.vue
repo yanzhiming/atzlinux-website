@@ -5,6 +5,7 @@
  */
 import { computed, ref, onBeforeUnmount } from 'vue';
 import PageHeader from '../components/PageHeader.vue';
+import CodeBlock from '../components/CodeBlock.vue';
 import software from '../../data/software.json';
 import { setPageMeta } from '../utils/seo.js';
 import { categoryColor } from '../utils/category-color.js';
@@ -192,8 +193,8 @@ setPageMeta({
       <div class="callout-title"><i class="fa-solid fa-circle-info" aria-hidden="true"></i>如何安装这些软件</div>
       <div class="callout-body">
         <p class="mb-2">《铜豌豆 Linux》已经内置铜豌豆软件源，安装系统中的软件可以直接用 apt 命令安装：</p>
-        <pre><code>apt update
-apt install 软件包名</code></pre>
+        <CodeBlock lang="bash">apt update
+apt install 软件包名</CodeBlock>
         <p class="mb-0">
           已经安装 Debian 的用户可以使用
           <router-link to="/yjaz">一键安装脚本</router-link>
