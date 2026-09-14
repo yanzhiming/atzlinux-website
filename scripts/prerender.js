@@ -140,7 +140,7 @@ async function main() {
   // robots.txt
   writeFile(
     path.join(CLIENT_DIST, 'robots.txt'),
-    `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`,
+    `User-agent: *\nAllow: /\nDisallow: /editor\n\nSitemap: ${SITE_URL}/sitemap.xml\n`,
   );
 
   console.log(`[prerender] 已渲染 ${ok} 个页面，sitemap ${canonicalPaths.length} 条`);

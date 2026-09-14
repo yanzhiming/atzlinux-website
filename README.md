@@ -156,7 +156,16 @@ npm run editor          # 等价于 vite --open /editor/
   改完直接输出覆盖。
 - **图片助手**：粘一个外链进去，自动算出应放的 `public/images/<host>/<路径>`、正文引用路径，以及下载命令。
 
-它只在开发环境访问（`editor/` 目录，不在 Vite 的构建入口里），`npm run build` 的产物中**不会**包含它。
+编辑器是 Vite 的第二个构建入口（`vite.config.js` 的 `rollupOptions.input.editor`），
+所以 `npm run build` 会一起产出 `dist/editor/index.html`，部署后访问 **`/editor`**：
+
+- **不进主导航** —— 导航由 `content/` 派生，编辑器不是内容条目，自然不会出现；
+- **不进 sitemap** —— sitemap 只收录内容路由；
+- **`robots.txt` 里 `Disallow: /editor`**，页面自己也带 `noindex, nofollow`；
+- `edgeone.json` 里加了 `/editor` → `/editor/index.html` 的目录映射（流水线的产物校验会检查这一条）。
+
+它只是个前端工具，无法写服务器上的文件，公开也没有安全风险；如果不想对外提供，
+把 `vite.config.js` 里的 `editor` 入口去掉即可，`npm run editor`（dev server）仍可用于本地维护。
 
 ### 加完就生效
 

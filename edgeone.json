@@ -10,6 +10,7 @@
     { "source": "/contribute", "destination": "/contribute/index.html" },
     { "source": "/devel", "destination": "/devel/index.html" },
     { "source": "/docs", "destination": "/docs/index.html" },
+    { "source": "/editor", "destination": "/editor/index.html" },
     { "source": "/download", "destination": "/download/index.html" },
     { "source": "/faq", "destination": "/faq/index.html" },
     { "source": "/first-run", "destination": "/first-run/index.html" },
