@@ -677,29 +677,47 @@ watch(
           <button type="button" class="btn-close" aria-label="关闭" @click="closeModal('guide')"></button>
         </header>
         <div class="ed-modal-body">
+          <h3 class="ed-modal-sub">三步写完一篇</h3>
           <ol class="ed-guide-steps">
             <li>
-              <strong>新建文件</strong> —— 从开始页点「新建文件」，依次弹两步：
-              <strong>① 内容类型与存放位置</strong>（决定文件放哪个目录、需要哪些头部字段）、
-              <strong>② 头部信息</strong>。两步都实时算出将要保存到的完整路径与访问地址。
+              <strong>新建文件</strong> —— 开始页点「新建文件」，依次弹两步：
+              <strong>① 内容类型与存放位置</strong>（选类型、填文件名或日期，实时算出存放目录、
+              完整路径与访问地址）、<strong>② 头部信息</strong>（按类型给出该填的字段，
+              每项下面都有一行说明）。走完点「开始写正文」。中途想改类型或路径，
+              点编辑区顶部的「重新设置」回到第 ① 步。
+            </li>
+            <li>
+              <strong>改一篇现成的</strong> —— 左侧「站内内容」抽屉按 <code>content/</code> 的目录
+              列出全部内容（默认全部展开，可按标题或路径搜索），点文件即载入：
+              头部回填、正文进编辑区，改完用「输出…」覆盖原文件。
+              抽屉浮在编辑区上方不占地方，可收起，也能拖右边缘调宽。
             </li>
             <li>
               <strong>写正文</strong> —— 上方工具栏可以插入代码块、提示块、折叠区、表格等站点支持的写法；
               右边就是站点里的实际渲染效果（用的是站点自己的渲染管线）。
             </li>
             <li>
-              <strong>输出</strong> —— 正文下方的「输出…」按钮会弹出完整文件内容，
-              可以复制、下载 <code>.md</code>，或「另存为」直接存进仓库对应目录（Chrome / Edge 可以选目录）。
-            </li>
-            <li>
-              <strong>打开内容</strong> —— 预览标题右边的「打开」提供四种方式：
-              <strong>左侧「站内内容」</strong>（按目录列成文件树，点开目录再点文件即可再编辑）、
-              <strong>粘贴内容</strong>（整段 Markdown 直接贴进来）、
-              <strong>从链接读取</strong>（读 Markdown 原文地址，需对方允许跨域）、
-              <strong>本地文件</strong>（选一个 <code>.md</code>）。
-              三种都会解析 frontmatter 回填表单，改完直接输出覆盖。
+              <strong>输出</strong> —— 正文下方的「输出…」按钮弹出完整文件内容，
+              可以复制全文 / 只复制正文、下载 <code>.md</code>，或「另存为」直接存进仓库对应目录
+              （Chrome / Edge 可以选目录）。存好后点「复制后续命令」，里面有构建、同步、推送的命令。
             </li>
           </ol>
+
+          <h3 class="ed-modal-sub">还能从这三种来源打开</h3>
+          <ul class="ed-guide-steps">
+            <li><strong>粘贴内容</strong> —— 整段 Markdown 直接贴进来，适合从网页、聊天记录里复制。</li>
+            <li>
+              <strong>从链接读取</strong> —— 读 Markdown 原文地址；需要对方允许跨域
+              （<code>raw.githubusercontent.com</code>、<code>cdn.jsdelivr.net</code> 这类可以），
+              被挡住时会提示改用粘贴。
+            </li>
+            <li><strong>本地文件</strong> —— 从本机选一个 <code>.md</code>。</li>
+          </ul>
+          <p class="form-text">
+            三种都会解析 frontmatter 回填表单、按 <code>group</code> / <code>category</code> /
+            <code>date</code> 自动判定内容类型；本地文件与链接还会拿文件名（或 URL 末段）当文件名，
+            粘贴方式没有文件名，会提醒你补。
+          </p>
 
           <h3 class="ed-modal-sub">几个约定</h3>
           <ul class="ed-guide-steps">
@@ -713,7 +731,10 @@ watch(
               图片一律自托管：用「图片助手」算出 <code>public/images/&lt;host&gt;/&lt;路径&gt;</code>
               与正文引用路径。
             </li>
-            <li>存好后跑一次 <code>npm run build</code> 看效果；要发布就点「复制后续命令」。</li>
+            <li>
+              载入站内内容再输出<strong>不会丢字段</strong>：<code>_section.md</code>、
+              一键安装那两个带 <code>architectures</code> 等自定义字段的数据文件原样保留。
+            </li>
           </ul>
         </div>
         <footer class="ed-modal-foot">
