@@ -1,32 +1,30 @@
-# 铜豌豆 Linux 官网流水线：构建（SSG 预渲染）并部署到 EdgeOne Pages
-#
-# 1) push 到 main 触发：代码或内容更新后立即构建部署
-# 2) 不需要参考项目 getdesk/web 那样的每日定时重建 —— 本站的数据
-#    （data/software.json、data/downloads.json）和正文都在本仓库里随提交更新，
-#    没有外部数据源需要定期同步。
-#
-# 构建产物：npm run build 会做 vite build → SSR 构建 → 预渲染，
-# 为每个规范路由与老站地址产出静态 HTML，并生成 sitemap.xml / robots.txt / 404.html。
-#
-# 部署凭据来自 CNB 密钥仓库 yanzhiming/getdesk/EO 的 getdesk-web.yml
-# （密钥仓库类型，令牌与 API 不可访问，只有流水线 imports 能引用）。
 main:
   push:
-    - name: atzlinux-website-deploy
-      runner:
-        tags: cnb:arch:amd64
-        cpus: 2
-      timeout: 15m
+    github_sync:
+      imports:
+        - https://cnb.cool/yanzhiming/config-vault/-/blob/main/github.yml
       stages:
-        - name: build
-          image: node:22
-          # 构建阶段不需要部署凭据，因此不 imports 密钥仓库（最小权限）
-          script: bash scripts/pipeline-build.sh
-        - name: deploy-eopages
-          imports:
-            - https://cnb.cool/yanzhiming/getdesk/EO/-/blob/main/getdesk-web.yml
-          image: tencentcom/deploy-eopages:latest
-          script:
-            - edgeone pages deploy dist -n atzlinux-website -t $EO_SECRET
-          retry: 1
-          allowFailure: false
+        - name: 同步到 GitHub
+          image: tencentcom/git-sync
+          settings:
+            target_url: https://github.com/yanzhiming/atzlinux-website.git
+            auth_type: https
+            username: ${GITHUB_USERNAME}
+            password: ${GITHUB_TOKEN}
+            force: true
+            push_tags: true
+
+  tag_push:
+    github_sync:
+      imports:
+        - https://cnb.cool/yanzhiming/config-vault/-/blob/main/github.yml
+      stages:
+        - name: 同步标签到 GitHub
+          image: tencentcom/git-sync
+          settings:
+            target_url: https://github.com/yanzhiming/atzlinux-website.git
+            auth_type: https
+            username: ${GITHUB_USERNAME}
+            password: ${GITHUB_TOKEN}
+            force: true
+            push_tags: true
